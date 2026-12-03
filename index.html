@@ -131069,7 +131069,7 @@ function MaoMat_Tasks({ L }) {
                 c.jsx("div", { className: "mt-5", children: c.jsx(ft, { variant: "outline", onClick: reset, children: "Пройти заново" }) }),
               ],
             })
-          : items.length > 0 && c.jsx(ft, { onClick: check, children: "Проверить ответы" }),
+          : null,
       }),
     ],
   });
@@ -131801,15 +131801,16 @@ function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
   const parts = T.map((t, i) => ({ t: i, ok: t.filter((_, j) => okOf(i, j)).length, n: i === 5 && noSR ? 0 : t.length }));
   const score = parts.reduce((a, p) => a + p.ok, 0), max = parts.reduce((a, p) => a + p.n, 0);
   const head = H.createElement("div", { className: "wbtop" }, H.createElement("button", { className: "wbbk", "aria-label": "Назад", onClick: onBack }, "‹"), H.createElement("div", { className: "wblt" }, H.createElement("span", { className: "pill" }, "Урок " + L.num), H.createElement("small", null, L.titleRu)));
+  const [fail, setFail] = H.useState(false);
+  H.useEffect(() => { if (!preview && !sent && !busy && !fail && doneN >= total) send(); }, [doneN]);
+  H.useEffect(() => { if (!sent) return; const t = setTimeout(onBack, 2600); return () => clearTimeout(t); }, [sent]);
   if (sent) return H.createElement("div", { className: "wb" }, head,
-    H.createElement("section", { className: "wbhero mint" }, H.createElement("span", { className: "t" }, "Отправлено преподавателю"), H.createElement("b", null, score + " из " + max), H.createElement("span", { className: "m" }, "с первой попытки")),
-    H.createElement("section", { className: "wbcard" }, parts.filter((p) => p.n).map((p) => H.createElement("div", { key: p.t, className: "r" }, H.createElement("span", null, p.t + 1 + ". " + MXWB_TITLES[p.t]), H.createElement("b", { className: p.ok === p.n ? "good" : "" }, p.ok + " из " + p.n)))),
-    H.createElement("button", { className: "wbsend", onClick: onBack }, "К тетради"));
+    H.createElement("section", { className: "wbdone" }, H.createElement("span", { className: "ck" }, H.createElement("svg", { viewBox: "0 0 24 24" }, H.createElement("path", { d: "M5 12.5l4.5 4.5L19 7.5" }))), H.createElement("b", null, "Урок " + L.num + " выполнен"), H.createElement("small", null, "Результат отправлен преподавателю")));
   const fillUsed = new Set(Object.values(S.fill));
   const dropFill = (w) => (slot) => { if (slot.dataset.t !== "f") return; const j = +slot.dataset.j; if (S.fill[j]) return; if (d.fill.items[j][2] === w) { setS((s) => ({ ...s, fill: { ...s.fill, [j]: w }, done: { ...s.done, ["2_" + j]: true } })); } else { mark("2_" + j, false); MXWBshake(slot); } };
   const dropBuild = (j, k) => (slot) => { if (slot.dataset.t !== "b" || +slot.dataset.j !== j) return; const kk = +slot.dataset.k, cur = S.build[j] || {}; if (cur[kk] != null) return; const it = d.build[j]; if (it[1][kk] === it[1][k]) { const nb = { ...cur, [kk]: k }; setS((s) => ({ ...s, build: { ...s.build, [j]: nb }, done: Object.keys(nb).length === it[1].length ? { ...s.done, ["3_" + j]: true } : s.done })); } else { mark("3_" + j, false); MXWBshake(slot); } };
   const shuf = (n, j) => { const a = [...Array(n).keys()]; const h = MXWBhash(L.key + j); for (let i = a.length - 1; i > 0; i--) { const r = (h * (i + 3)) % (i + 1); [a[i], a[r]] = [a[r], a[i]]; } if (a.every((x, i) => x === i)) a.push(a.shift()); return a; };
-  const send = async () => { setBusy(true); try { await onSubmit({ score, total: max, parts, res: T.slice(0, 5).map((t, i) => t.map((_, j) => okOf(i, j) ? "1" : "0").join("")), speak: d.speak.map((_, j) => S.speak[j] == null ? null : S.speak[j]) }); setSent(true); } catch (e) { tt("Не получилось отправить. Попробуйте ещё раз"); } setBusy(false); };
+  const send = async () => { setBusy(true); try { await onSubmit({ score, total: max, parts, res: T.slice(0, 5).map((t, i) => t.map((_, j) => okOf(i, j) ? "1" : "0").join("")), speak: d.speak.map((_, j) => S.speak[j] == null ? null : S.speak[j]) }); setSent(true); } catch (e) { setFail(true); tt("Не получилось отправить. Попробуйте ещё раз"); } setBusy(false); };
   const task = (i, kids) => H.createElement("section", { key: i, className: "wbtask t" + i }, H.createElement("div", { className: "wbth" }, H.createElement("span", { className: "tn" }, i + 1), H.createElement("b", null, MXWB_TITLES[i])), kids);
   return H.createElement("div", { className: "wb" }, head, H.createElement("div", { className: "wbprog" }, H.createElement("i", { style: { width: doneN / total * 100 + "%" } })),
     task(0, T[0].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbbig zh" }, it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(0, j), onPick: (ok) => mark("0_" + j, ok), py: true })))),
@@ -131818,7 +131819,7 @@ function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
     task(3, d.build.map((it, j) => { const cur = S.build[j] || {}, usedK = new Set(Object.values(cur)); return H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru" }, it[0])), H.createElement("div", { className: "wbslots zh" }, it[1].map((p, k) => { const sl = H.createElement("span", { key: k, className: "wbslot wide" + (cur[k] != null ? " ok" : ""), "data-t": "b", "data-j": j, "data-k": k }, cur[k] != null ? it[1][cur[k]] : ""); return k === it[1].length - 1 ? H.createElement("span", { key: k, className: "wbtail" }, sl, H.createElement("span", { className: "pm" }, it[2])) : sl; })), usedK.size === it[1].length ? null : H.createElement("div", { className: "wbpool" }, shuf(it[1].length, j).map((k) => H.createElement("span", { key: k, className: "wbchip zh" + (usedK.has(k) ? " used" : ""), onPointerDown: (e) => MXWBdrag(e, e.currentTarget, dropBuild(j, k)) }, it[1][k])))); })),
     task(4, T[4].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbdlg zh" }, H.createElement("div", { className: "dl" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "who" }, "A"), H.createElement("span", null, it[0])), H.createElement("div", { className: "dl" }, H.createElement("span", { className: "wbn sp" }), H.createElement("span", { className: "who" }, "B"), H.createElement("span", { className: "gap" }, isDone(4, j) ? it[1][it[2]] : ""))), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(4, j), onPick: (ok) => mark("4_" + j, ok), zh: true, col: true })))),
     task(5, [...d.speak.map((t, j) => H.createElement(MXWBSpeakItem, { key: j, j, text: t, best: S.speak[j], onScore: (sc) => setS((s) => ({ ...s, speak: { ...s.speak, [j]: Math.max(sc, s.speak[j] || 0) } })) }))]),
-    preview ? null : H.createElement("button", { className: "wbsend", disabled: doneN < total || busy, onClick: send }, busy ? "Отправляем…" : doneN < total ? "Осталось ответить: " + (total - doneN) : "Отправить преподавателю"));
+    preview || doneN < total ? null : H.createElement("button", { className: "wbsend", disabled: busy, onClick: () => { setFail(false); send(); } }, busy ? "Отправляем…" : "Отправить ещё раз"));
 }
 function MXWBready(id) { return id === "mm_hy1"; }
 function MXname(kind, b) { return "Maomao Chinese " + (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(typeof b === "string" ? MaoMat_tb(b) : b)).replace(/\D+/g, ""); }
@@ -133566,7 +133567,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="ab7a78fe3e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="2a37962c1a";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134376,8 +134377,8 @@ html:not(.zz) body .theme-dark .mm-layer .mm-num:not(.mm-num-sm):not(.mm-plq .mm
 .wbwrap .wbq .wbzq{font-size:21px!important;color:inherit}
 .wbwrap .wbplayer{max-width:380px}
 </style><style id="mm-slotfill-css">
-html:not(.zz) body .mm-layer .mm-tcard .mm-slot.mm-slot-fill{background:#E6E0FB!important;border:1.5px solid #B7AAF2!important;color:#111!important;font-weight:500}
-html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-slot.mm-slot-fill{background:#3D3760!important;border:1.5px solid #7D70C9!important;color:#F2F2F3!important}
+html:not(.zz) body .mm-layer .mm-tcard .mm-slot.mm-slot-fill{background:#fff!important;border:1.5px solid #111!important;color:#111!important;font-weight:500}
+html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-slot.mm-slot-fill{background:#2A2A2D!important;border:1.5px solid #F2F2F3!important;color:#F2F2F3!important}
 html:not(.zz) body .mm-layer .mm-tcard .mm-slot.mm-slot-ok{background:#E3F4E9!important;border:1.5px solid #2F9E5B!important;color:#1E7A45!important}
 html:not(.zz) body .mm-layer .mm-tcard .mm-slot.mm-slot-bad{background:#FDE8E8!important;border:1.5px solid #E5484D!important;color:#C9373C!important}
 html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-slot.mm-slot-ok{background:#1F3A2A!important;color:#7FD3A0!important}
@@ -134393,6 +134394,30 @@ html:not(.zz) body .theme-dark .mm-show .mm-sh-thead .mm-txk{color:#4FBF7F!impor
 html:not(.zz) body .theme-dark .mm-show .mm-chat-head,html:not(.zz) body .theme-dark .mm-show .mm-chat-top{background:transparent!important}
 html:not(.zz) body .theme-dark .mm-layer .mm-chat{background:#2A2A2D!important}
 html:not(.zz) body .theme-dark .mm-layer .mm-chat-top{border-color:#3A3A3D!important}
+</style><style id="mxwb7-css">
+/* без фиолетового: акцент — чёрный, как в уроке */
+html:not(.zz) body .matbg .les.now{background:#111!important;color:#fff!important}
+html:not(.zz) body .matbg .les.now *{color:#fff}
+html:not(.zz) body .matbg .les.now .wbres.go{background:#fff!important;color:#111!important}
+html:not(.zz) body .matbg .les.now .nb{color:rgba(255,255,255,.22)!important}
+html:not(.zz) body .theme-dark .matbg .les.now .nb{color:rgba(0,0,0,.18)!important}
+html:not(.zz) body .theme-dark .matbg .les.now{background:#F2F2F3!important;color:#111!important}
+html:not(.zz) body .theme-dark .matbg .les.now *{color:#111}
+html:not(.zz) body .theme-dark .matbg .les.now .wbres.go{background:#111!important;color:#fff!important}
+html:not(.zz) body .matbg .les .wbres.go{background:#111;color:#fff}
+html:not(.zz) body .wbwrap .wbmic:not(.on){background:#111!important;color:#fff!important}
+html:not(.zz) body .theme-dark .wbwrap .wbmic:not(.on){background:#F2F2F3!important;color:#111!important}
+.wbdone{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:52vh}
+.wbdone .ck{width:64px;height:64px;border-radius:32px;background:#2F9E5B;display:grid;place-items:center;margin-bottom:6px;animation:wbpop .35s ease}
+.wbdone .ck svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wbdone b{font-size:26px;font-weight:700}
+.wbdone small{font-size:15px;color:#6B6B70}
+.theme-dark .wbdone small{color:#A1A1A6}
+@keyframes wbpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (min-width:1024px){
+html:not(.zz) body .mxf:not(.mxm) .wbwrap{position:fixed!important;inset:0!important;z-index:60;border-radius:0!important;height:auto!important;background:linear-gradient(165deg,#E3EEEC 0%,#EDF1F2 45%,#F5F5F6 100%)!important}
+html:not(.zz) body .theme-dark .mxf:not(.mxm) .wbwrap,html:not(.zz) body .mxf.theme-dark:not(.mxm) .wbwrap{background:linear-gradient(165deg,#1F2726 0%,#1C1F21 45%,#18191A 100%)!important}
+}
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
