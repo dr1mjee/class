@@ -131784,11 +131784,22 @@ function MXShelf({ student }) {
   const st = (kind, b) => { const ready = kind === "b" ? bookReady(b) : MXWBready(b.id); if (!ready) return "soon"; if (!isS) return "open"; return (kind === "b" ? gotB : gotW).has(b.id) ? "open" : "shut"; };
   if (view && view.kind === "b") return H.createElement(MXShelfBook, { tb: books.find((b) => b.id === view.id), isS, n, nav, onBack: () => setView(null) });
   if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
+  H.useLayoutEffect(() => {
+    const root = rootRef.current; if (!root || view) return;
+    const fit = () => {
+      if (root.closest(".mxm")) return;
+      const v = root.closest(".view") || root.parentElement, sh = [...root.querySelectorAll(".shelf")];
+      sh.forEach((e) => { e.style.maxWidth = ""; });
+      for (let i = 0; i < 10; i++) { const over = v.scrollHeight - v.clientHeight; if (over <= 0) break; const w = sh[0].getBoundingClientRect().width; const nw = Math.max(680, w - over * 6 / 2.6 - 6); sh.forEach((e) => { e.style.maxWidth = nw + "px"; }); if (nw <= 680) break; }
+    };
+    fit(); const t = setTimeout(fit, 300); window.addEventListener("resize", fit);
+    return () => { clearTimeout(t); window.removeEventListener("resize", fit); };
+  });
   const tile = (kind, b) => { const s2 = st(kind, b), num = MaoMat_label(b).replace(/\D+/g, "");
     return H.createElement("button", { key: kind + b.id, className: "book" + (s2 === "open" ? "" : " lock") + (kind === "w" ? " wbk" : ""), onClick: () => s2 === "open" ? setView({ kind, id: b.id }) : tt(s2 === "soon" ? "Скоро появится" : "Откроет преподаватель") },
       H.createElement("span", { className: "cov" }, H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "" })),
-      H.createElement("b", null, MXname(kind, b)), s2 !== "open" ? H.createElement("span", { className: "tag soon" }, s2 === "soon" ? "Скоро" : "Недоступно") : null); };
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
+      H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, ""))), s2 !== "open" ? H.createElement("span", { className: "tag soon" }, s2 === "soon" ? "Скоро" : "Недоступно") : null); };
+  return H.createElement("div", { className: "matbg", ref: rootRef }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
     H.createElement("div", { className: "shlbl" }, "Учебники"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("b", b))),
     H.createElement("div", { className: "shlbl" }, "Тетради"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("w", b))));
 }
@@ -133488,7 +133499,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="a15a11492e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="c23e195b00";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134197,7 +134208,11 @@ html .mm-layer .mm-tcard .mm-item{background:transparent!important}
 .theme-dark .wbwrap .wbscore b{color:#111!important}
 .theme-dark .wbwrap .wbsay .hit{color:#6BD394}.theme-dark .wbwrap .wbsay .miss{color:#F59E6B}
 /* полка Материалов: компактно */
-.matbg .shelf{grid-template-columns:repeat(6,minmax(0,150px))!important;gap:14px!important}
+.mmx:not(.mxm) .matbg .shelf{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;}
+.mmx:not(.mxm) .view>.matbg{min-height:calc(100% - 36px)!important}
+.mmx:not(.mxm) .matbg .book img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:12px}
+.matbg .book b{display:flex!important;flex-direction:column;font-size:clamp(12px,1vw,14px)!important;line-height:1.25}.matbg .book b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mxm .matbg .book b{font-size:12px!important;letter-spacing:-.01em}
 .matbg .book{padding:10px!important;gap:8px!important}
 .matbg .book b{font-size:12.5px!important}
 .matbg .book.wbk img{filter:saturate(.4) brightness(1.06);opacity:.85}
