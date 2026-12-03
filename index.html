@@ -131429,8 +131429,8 @@ const MXM_IC = {
   more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
   pay: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M3.5 10h17M7.5 14.5h3"/>',
   home: '<path d="M4.5 10.5 12 4.5l7.5 6V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><path d="M10 20v-5h4v5"/>',
-  book: '<path d="M12 7c-1.8-1.5-4.4-2.1-7.5-1.8v12.3c3.1-.3 5.7.3 7.5 1.8 1.8-1.5 4.4-2.1 7.5-1.8V5.2C16.4 4.9 13.8 5.5 12 7z"/><path d="M12 7v12.3"/>',
-  income: '<circle cx="12" cy="12" r="8.5"/><path d="M10 16.5v-9h3a2.5 2.5 0 0 1 0 5h-4.2M8.8 14.5H13"/>',
+  book: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.6 3.3 2.4 5.5 2.4s4-.8 5.5-2.4v-4"/><path d="M21.5 9.5v5"/>',
+  income: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h1.5"/>',
   chat: '<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0a2 2 0 0 1-2-2z"/>'
 };
 const MXM_PC = { income: "#E7E2FB", today: "#FCE9CC", schedule: "#E7E2FB", students: "#D8F3E2", homework: "#DCEBFB", more: "#ECEDEF", pay: "#FCE9CC", home: "#FCE9CC", book: "#D8F3E2", chat: "#D8F3E2" };
@@ -131456,7 +131456,7 @@ function MXMToday({ open }) {
   const mS = t.slice(0, 8) + "01", mE = st(t.slice(0, 8) + "01", 40).slice(0, 8) + "01";
   const ME = n.earnings(mS, st(mE, -1)), MF = n.earnings(t, st(mE, -1));
   return H.createElement(H.Fragment, null,
-    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, "Сегодня"), H.createElement("span", { className: "mxm-tr" }, H.createElement("button", { className: "mxm-plus", "aria-label": "Разовый урок", onClick: () => setOne(true) }, "+"), H.createElement("button", { className: "mxm-ava", "aria-label": "Настройки", onClick: () => nav.setTab("settings") }, n.settings.photo ? H.createElement("img", { src: n.settings.photo, alt: "" }) : MXini(n.settings.name || "Д")))),
+    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, "Сегодня"), H.createElement("span", { className: "mxm-tr" }, H.createElement("button", { className: "mxm-ava", "aria-label": "Настройки", onClick: () => nav.setTab("settings") }, n.settings.photo ? H.createElement("img", { src: n.settings.photo, alt: "" }) : MXini(n.settings.name || "Д")))),
     H.createElement("div", { className: "mxm-sub" }, MX.WDL[MX.wd(t)], ", ", d.getDate(), " ", MX.MON[d.getMonth()], lessons ? " · " + lessons + " " + MX.plural(lessons, "урок", "урока", "уроков").replace(/^\d+\s/, "") : ""),
     H.createElement(MXClaims, { n, compact: true }),
     !n.activeStudents.length ? H.createElement("section", { className: "card mxm-zero" }, H.createElement("b", null, "Начнём с учеников"), H.createElement("button", { className: "btn dark", onClick: () => nav.setTab("students") }, "Ученики")) : null,
@@ -131465,6 +131465,7 @@ function MXMToday({ open }) {
     !MXMoney.hidden && n.activeStudents.length ? H.createElement("button", { className: "mxm-inc", onClick: () => nav.setTab("income") }, H.createElement("span", null, H.createElement("small", null, "Получено в ", MX.MONP[d.getMonth()]), H.createElement("b", null, MX.rub(ME.sum))), H.createElement("span", null, H.createElement("small", null, "Ещё до конца месяца"), H.createElement("b", null, MX.rub(MF.aheadSum))), H.createElement("span", { className: "chev" }, "›")) : null,
     rest.length ? H.createElement("div", { className: "mxm-lbl" }, next ? "Ещё сегодня" : "Уроки сегодня") : null,
     rest.length ? H.createElement("div", { className: "mxm-ls" }, rest.map((o) => H.createElement(MXMLes, { key: o.groupKey, n, o, open }))) : null,
+    n.activeStudents.length ? H.createElement("button", { className: "mxm-add", onClick: () => setOne(true) }, H.createElement(MX.Ic, { k: "plus" }), "Разовый урок") : null,
     n.toCheck.length || att.length ? H.createElement("div", { className: "mxm-lbl" }, "Нужно внимание") : null,
     n.toCheck.length || att.length ? H.createElement("section", { className: "card mxm-rows" },
       n.toCheck.length ? H.createElement("button", { className: "mxm-row", onClick: () => nav.setTab("homework") }, H.createElement("span", null, H.createElement("i", { className: "dt" }), n.toCheck.length + " " + MX.plural(n.toCheck.length, "задание", "задания", "заданий").replace(/^\d+\s/, "") + " ждёт проверки"), H.createElement("span", { className: "chev" }, "›")) : null,
@@ -131492,11 +131493,12 @@ function MXMSchedule({ open }) {
   const mon = MX.MONN[MX.d(sel).getMonth()];
   const move = (k) => { const w = st(wk, 7 * k); setWk(w); setDay(k === 0 ? t : w); };
   return H.createElement(H.Fragment, null,
-    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, mon), H.createElement("button", { className: "mxm-plus", "aria-label": "Разовый урок", onClick: () => setOne({ date: sel }) }, "+")),
+    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, mon)),
     H.createElement("div", { className: "mxm-wkh" }, H.createElement("button", { "aria-label": "Прошлая неделя", onClick: () => move(-1) }, "‹"), wk !== al(t) ? H.createElement("button", { className: "tdy", onClick: () => { setWk(al(t)); setDay(t); } }, "Сегодня") : H.createElement("span", null), H.createElement("button", { "aria-label": "Следующая неделя", onClick: () => move(1) }, "›")),
     H.createElement("div", { className: "mxm-wk" }, days.map((d) => H.createElement("button", { key: d, className: (d === sel ? "on" : "") + (d === t ? " now" : ""), onClick: () => setDay(d) }, MX.WD[MX.wd(d)], H.createElement("b", null, MX.d(d).getDate()), H.createElement("i", { style: { opacity: occ.some((o) => o.date === d) ? 1 : 0 } })))),
     H.createElement("div", { className: "mxm-lbl" }, MX.WDL[MX.wd(sel)], ", ", MX.dl(sel)),
-    list.length ? H.createElement("div", { className: "mxm-ls" }, list.map((o) => H.createElement(MXMLes, { key: o.groupKey, n, o, open }))) : H.createElement("section", { className: "card mxm-zero" }, H.createElement("b", null, "Уроков нет"), H.createElement("button", { className: "btn sm", onClick: () => setOne({ date: sel }) }, "Разовый урок")),
+    list.length ? H.createElement("div", { className: "mxm-ls" }, list.map((o) => H.createElement(MXMLes, { key: o.groupKey, n, o, open }))) : H.createElement("section", { className: "card mxm-zero" }, H.createElement("b", null, "Уроков нет")),
+    H.createElement("button", { className: "mxm-add", onClick: () => setOne({ date: sel }) }, H.createElement(MX.Ic, { k: "plus" }), "Урок на ", MX.WD[MX.wd(sel)].toLowerCase(), ", ", MX.dl(sel)),
     one ? c.jsx(gx, { onClose: () => setOne(null), initialDate: one.date }) : null);
 }
 function MXMStudents({ open }) {
@@ -131577,7 +131579,7 @@ function MXFApp() {
   const tab = nav.tab && nav.tab !== "messages" ? nav.tab : "home";
   const top = nav.stack[nav.stack.length - 1];
   const todo = n.homework.filter((h) => h.status === "assigned" || h.status === "returned").length;
-  const openChat = () => nav.push({ render: () => c.jsx(c4, {}) });
+  const openChat = () => nav.push({ title: n.settings.name || "Преподаватель", sub: "преподаватель", cls: "mxf-chat", render: () => c.jsx(c4, {}) });
   let view;
   if (top) view = top.render();
   else if (tab === "schedule") view = H.createElement(MXFSchedule, null);
@@ -131589,7 +131591,7 @@ function MXFApp() {
   const who = n.user.displayName || n.user.email;
   if (n.loading) return c.jsx(Dm, {});
   if (mob) return H.createElement("div", { className: "mmx mmx-root mxm mxf" + (top ? " mxm-pushed" : "") },
-    H.createElement("main", { className: "mxm-main", key: tab + (top ? nav.stack.length : "") }, top ? H.createElement("div", { className: "oldview" }, view) : view),
+    H.createElement("main", { className: "mxm-main", key: tab + (top ? nav.stack.length : "") }, top && top.title ? H.createElement("div", { className: "mxm-top mxm-pt" }, H.createElement("button", { className: "mxm-back", "aria-label": "Назад", onClick: () => nav.pop() }, "‹"), H.createElement("span", { className: "mxm-ptt" }, H.createElement("b", null, top.title), top.sub ? H.createElement("small", null, top.sub) : null)) : null, top ? H.createElement("div", { className: "oldview " + (top.cls || "") }, view) : view),
     !top ? H.createElement(MXMTabs, { tab, onTab: (id) => nav.setTab(id), items: MXF_TABS.map(([id, l, ic]) => [id, l, ic, badges[id] || 0]) }) : null,
     prof ? c.jsx(p4, { onClose: () => setProf(false) }) : null);
   const TITLE = { home: "Главная", schedule: "Расписание", homework: "Задания", materials: "Учебник", pay: "Оплата" };
@@ -131598,7 +131600,7 @@ function MXFApp() {
       H.createElement("nav", null, MXF_TABS.map(([id, label]) => H.createElement("button", { key: id, className: "nav" + (tab === id && !top ? " on" : ""), onClick: () => nav.setTab(id) }, H.createElement("span", null, label), badges[id] ? H.createElement("span", { className: "n" }, badges[id]) : null))),
       H.createElement("div", { className: "foot" }, H.createElement("button", { className: "me", onClick: () => setProf(true) }, H.createElement("span", { className: "ava" }, n.child && n.child.photo ? H.createElement("img", { src: n.child.photo, alt: "" }) : MXini(who || "У")), H.createElement("span", { style: { flex: 1, minWidth: 0, textAlign: "left" } }, H.createElement("b", { style: { display: "block", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, who), H.createElement("span", { style: { fontSize: 13, color: "#55595D" } }, "Профиль"))))),
     H.createElement("main", { className: "main" }, !top ? H.createElement("div", { className: "crumb" }, H.createElement("span", { className: "c" }, "Maomao Class"), H.createElement("span", { className: "s" }, "›"), H.createElement("span", null, TITLE[tab])) : null,
-      H.createElement("div", { className: top ? "oldview" : "view anim", key: tab + (top ? nav.stack.length : "") }, view)))),
+      H.createElement("div", { className: top ? "oldview " + (top.cls || "") : "view anim", key: tab + (top ? nav.stack.length : "") }, view)))),
     prof ? c.jsx(p4, { onClose: () => setProf(false) }) : null);
 }
 function MXFHome({ onAvatar, openChat }) {
@@ -133243,7 +133245,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="83ef02080d";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="ed06c65ae2";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -133596,6 +133598,101 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .mxi-weeks b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .mxi-sum{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .theme-dark .mmx .sbox.add{background:transparent!important;color:#A1A1A6!important;box-shadow:inset 0 0 0 1.5px #3A3A3D!important}
+.mxm .mxm-add{display:flex;align-items:center;gap:8px;width:calc(100% - 40px);margin:10px 20px 0;min-height:52px;padding:0 18px;border:0;border-radius:18px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);font:inherit;font-size:15px;font-weight:500;color:var(--mute);text-align:left}
+.mxm .mxm-add .mxic{width:18px;height:18px}
+.theme-dark .mxm .mxm-add{box-shadow:inset 0 0 0 1.5px #3A3A3D;color:#A1A1A6}
+</style><style id="mxm-4">
+/* pushed header */
+.mxm .mxm-pt{justify-content:flex-start;gap:12px;padding-bottom:6px}
+.mxm-ptt{display:flex;flex-direction:column;min-width:0}.mxm-ptt b{font-size:20px;font-weight:700;letter-spacing:-.02em}.mxm-ptt small{font-size:13px;color:var(--mute)}
+.mxm .mxf-chat>div:first-child>div:first-child,.mxm .mxf-chat>div:nth-child(2):empty{display:none}
+.mxm .mxf-chat>.border-t{display:none}
+/* chat (teacher card + student) */
+.mxm .mxchat,.mxm .oldview{--cb:#111}
+.mxm .mxchat{background:var(--soft);border-radius:22px;overflow:hidden;height:min(62vh,560px);display:flex;flex-direction:column}
+.mmx .mxchat .bg-\[\#3A3A3A\],.mxm .oldview .bg-\[\#3A3A3A\]{background:#111!important}
+.mmx .mxchat .bg-\[\#F2F2F2\]{background:#fff!important}
+.mmx .mxchat .mm-im,.mxm .oldview .mm-im{border-top:0!important;padding-top:8px!important}
+.mmx .mxchat .mm-im textarea{background:#fff!important}
+.mmx .mxchat .mm-im button.border,.mxm .oldview .mm-im button.border{border:0!important;background:#fff}
+.mxm .oldview .mm-im button.border{background:var(--soft)}
+.theme-dark .mmx .mxchat .bg-\[\#F2F2F2\],.theme-dark .mxm .oldview .bg-\[\#F2F2F2\]{background:#2A2A2D!important;color:#F2F2F3!important}
+.theme-dark .mmx .mxchat .bg-\[\#3A3A3A\],.theme-dark .mxm .oldview .bg-\[\#3A3A3A\]{background:#F2F2F3!important;color:#111!important}
+.theme-dark .mmx .mxchat .mm-im textarea,.theme-dark .mxm .oldview .mm-im textarea,.theme-dark .mmx .mxchat .mm-im button.border,.theme-dark .mxm .oldview .mm-im button.border{background:#2A2A2D!important;color:#F2F2F3}
+.theme-dark .mmx .mxchat{background:#1F1F21}
+/* student card tabs on phone */
+.mxm .mxs .tabs.dk{overflow-x:auto;scrollbar-width:none;scroll-padding:0 20px;flex-wrap:nowrap}
+.mxm .mxs .tabs.dk::-webkit-scrollbar{display:none}
+.mxm .mxs .tabs.dk button{flex:0 0 auto}
+.mxm .mxsec .hrow{flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:10px}
+.mxm .mxsec .hrow h2{font-size:20px}
+.mxm .mxsec+.mxsec{margin-top:22px}
+.mmx textarea.mxnote{resize:none;border:0!important;border-radius:20px!important;background:var(--soft)!important;padding:16px 18px!important;min-height:220px;font:inherit;font-size:15px;line-height:1.5;width:100%;box-shadow:none!important}
+.theme-dark .mmx textarea.mxnote{background:#2A2A2D!important;color:#F2F2F3}
+.mxm .mxacc{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+.mxm .mxcode,.mxm .mxwho{border-radius:22px!important;min-height:0!important}
+.mxm .mxwho .empty{background:transparent!important;padding:6px 0 0!important;text-align:left!important}
+.mxm .mxbooks{grid-template-columns:minmax(0,1fr)!important}
+.mxm .mxbk.add{min-height:56px!important;flex-direction:row!important;gap:8px}
+.mxm .mxsec>div:not([class]){display:flex;gap:8px;flex-wrap:wrap}
+.mxm .mxsec>div:not([class])>.btn{flex:1 1 0;min-width:140px;justify-content:center}
+.mxm .mxlink{border-radius:22px!important;padding:18px!important;display:flex;flex-direction:column;gap:6px}
+.mxm .mxlink .row0{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mxm .mxlink .row0 .in,.mxm .mxlink .row0 .btn{width:100%;height:48px;border-radius:14px;flex:none}
+/* materials on phone */
+.mxm .matbg{background:transparent!important;padding:0 0 110px!important;margin:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
+.mxm .matbg .lhead{padding:10px 20px 4px!important;margin:0!important;display:flex;align-items:center;gap:12px;min-height:52px}
+.mxm .matbg .lhead h1{font-size:30px!important;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:0}
+.mxm .matbg .lhead img.bcov{width:40px!important;height:52px!important;border-radius:8px;object-fit:cover}
+.mxm .matbg .lhead .bcov~h1{font-size:22px!important}
+.mxm .matbg .lhead .iconbtn{width:42px;height:42px;border-radius:21px;flex:0 0 auto}
+.mxm .matbg .shelf{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:12px 20px 0!important;margin:0!important}
+.mxm .matbg .book{background:var(--soft)!important;border-radius:22px!important;padding:12px!important;box-shadow:none!important;border:0!important;display:flex;flex-direction:column;gap:10px;text-align:left;position:relative}
+.mxm .matbg .book img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}
+.mxm .matbg .book b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mxm .matbg .book.lock img{opacity:.55}
+.mxm .matbg .book .tag{position:absolute;top:20px;right:20px}
+.mxm .matbg .lessons{display:flex!important;flex-direction:column;gap:8px!important;padding:12px 20px 0!important;margin:0!important}
+.mxm .matbg .les{min-height:64px!important;padding:0 72px 0 18px!important;border-radius:18px!important;background:var(--soft)!important;font-size:15px!important}
+.mxm .matbg .les .nb{font-size:34px!important;right:16px!important}
+.theme-dark .mxm .matbg .book,.theme-dark .mxm .matbg .les{background:#2A2A2D!important;color:#F2F2F3}
+.mxm .matbg .lhead{flex-wrap:nowrap!important}
+.mxm .matbg .lhead h1{width:auto!important;order:0!important;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxm .mxlink .row0 .in{flex:none!important;height:48px!important;padding:0 14px!important;border-radius:14px!important}
+.mxm-pushed .mxm-main{display:flex;flex-direction:column}
+.mxm .mxf-chat{flex:1;min-height:0;height:auto!important;display:flex;flex-direction:column}
+/* student homework pushed */
+.mxm .oldview .mm-back{width:42px;height:42px;border-radius:21px;background:var(--soft);display:grid;place-items:center;border:0}
+.theme-dark .mxm .oldview .mm-back{background:#2A2A2D;color:#F2F2F3}
+.mxm .oldview .text-\[17px\].font-semibold{font-size:20px!important;font-weight:700!important;letter-spacing:-.02em}
+.mxm .oldview .bg-\[\#F5F5F5\].rounded-\[22px\]{border-radius:22px!important;padding:18px!important}
+/* student profile sheet: no decorative icons */
+.mxf~div .mm-tsg svg,.mm-dlg .mm-tsg svg{display:none}
+.mm-dlg button.w-full.flex.items-center.gap-3>svg{display:none}
+.mm-dlg button.w-full.flex.items-center.gap-3.py-3{background:#F5F5F5;border-radius:16px;padding:14px 16px!important;margin-top:8px;border:0!important;font-weight:500}
+.theme-dark .mm-dlg button.w-full.flex.items-center.gap-3.py-3{background:#2A2A2D}
+/* student materials empty */
+.mxm .mxf-mat{padding:12px 20px 0}
+.mxm .mxf-mat>div{background:var(--soft);border-radius:22px;padding:28px 20px!important;margin:0!important;min-height:0!important}
+.theme-dark .mxm .mxf-mat>div{background:#2A2A2D}
+</style><style id="mxm-5">
+.theme-dark .mmx .mxchat,.theme-dark .mxf .oldview{filter:none!important;color:#F2F2F3}
+.theme-dark .mmx .mxchat img,.theme-dark .mxf .oldview img{filter:none!important}
+.theme-dark .mmx .mxchat [class*="text-black"],.theme-dark .mxf .oldview [class*="text-black"]{color:#A1A1A6!important}
+.theme-dark .mmx .mxchat .text-black,.theme-dark .mxf .oldview .text-black,.theme-dark .mmx .mxchat [class*="font-semibold"],.theme-dark .mxf .oldview [class*="font-semibold"],.theme-dark .mmx .mxchat p,.theme-dark .mxf .oldview p{color:#F2F2F3!important}
+.theme-dark .mmx .mxchat .bg-white,.theme-dark .mxf .oldview .bg-white{background:transparent!important}
+.theme-dark .mmx .mxchat .bg-\[\#F5F5F5\],.theme-dark .mxf .oldview .bg-\[\#F5F5F5\],.theme-dark .mmx .mxchat .bg-\[\#F2F2F2\],.theme-dark .mxf .oldview .bg-\[\#F2F2F2\],.theme-dark .mmx .mxchat textarea,.theme-dark .mxf .oldview textarea{background:#2A2A2D!important;color:#F2F2F3!important}
+.theme-dark .mmx .mxchat .bg-\[\#3A3A3A\],.theme-dark .mxf .oldview .bg-\[\#3A3A3A\]{background:#F2F2F3!important;color:#111!important}
+.theme-dark .mmx .mxchat .bg-\[\#3A3A3A\] *,.theme-dark .mxf .oldview .bg-\[\#3A3A3A\] *{color:#111!important}
+.theme-dark .mmx .mxchat .bg-black,.theme-dark .mxf .oldview .bg-black{background:#F2F2F3!important;color:#111!important}
+.theme-dark .mmx .mxchat [class*="border"],.theme-dark .mxf .oldview [class*="border"]{border-color:#3A3A3D!important}
+.theme-dark .mmx .mxchat button.border,.theme-dark .mxf .oldview button.border{background:#2A2A2D!important;color:#F2F2F3!important}
+.theme-dark .mmx .mxchat{background:#1F1F21!important}
+.theme-dark .mxm .mxf-mat>div{background:#2A2A2D!important}
+.theme-dark .mmx .mxwho .empty{color:#55595D!important}
+.theme-dark .mxf .oldview{background:transparent!important}
+.mxm .mxf-mat>div{height:auto!important;flex:none!important}
+.mxf .mxf-chat .rounded-full.bg-black{display:none}
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
