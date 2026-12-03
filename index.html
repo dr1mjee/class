@@ -131626,6 +131626,31 @@ function MXFHome({ onAvatar, openChat }) {
         H.createElement("button", { className: "mxm-row", onClick: openChat }, H.createElement("span", { className: "mxm-me" }, H.createElement("span", { className: "av" }, n.settings.photo ? H.createElement("img", { src: n.settings.photo, alt: "" }) : MXini(tname)), H.createElement("span", null, H.createElement("b", null, "Чат с преподавателем"), H.createElement("small", null, last ? (last.from === "teacher" ? tname + ": " : "Вы: ") + (last.text || "фото") : "Написать " + tname))), n.unread ? H.createElement("span", { className: "cnt" }, n.unread) : H.createElement("span", { className: "chev" }, "›")),
         H.createElement("button", { className: "mxm-row", onClick: () => nav.setTab("schedule") }, H.createElement("span", null, "Посещаемость · ", MX.MONN[MX.d(t).getMonth()].toLowerCase()), H.createElement("span", { className: "r" }, att.total ? att.done + " из " + att.total : "—", H.createElement("span", { className: "chev" }, "›"))))));
 }
+function MXFLesson({ o }) {
+  const n = bs(), nav = vn(), t = yt();
+  const l = o.items.find((x) => n.child && x.studentId === n.child.id) || o.items[0] || {}, s = MX.state(o);
+  const SL = { planned: "Запланирован", live: "Идёт сейчас", done: "Урок прошёл", unmarked: "Урок прошёл", missed: "Пропуск", cancelled: "Урок отменён" };
+  const up = s === "planned" || s === "live";
+  const pw = MMpayWait(l, n.child, { settings: n.settings || {} });
+  const price = n.child ? wE(n.child, l) : 0;
+  const pay = l.paid ? "Оплачен" : pw ? "Ждёт оплаты" : up ? "После урока" : "—";
+  const hw = n.homework.filter((h) => h.groupKey === o.groupKey);
+  const tname = n.settings.name || "Преподаватель";
+  const url = o.meetUrl || l.meetUrl;
+  const real = l.id && !l.virtual;
+  const has = real && (l.topic || l.summary || (l.words || []).length || (l.materials || []).length || l.recordingUrl || l.comment);
+  return H.createElement("div", { className: "mxfl" },
+    H.createElement("div", { className: "mxfl-h" }, H.createElement("button", { className: "mxfl-bk", "aria-label": "Назад", onClick: () => nav.pop() }, "‹"), H.createElement("span", null, H.createElement("b", null, "Урок"), H.createElement("small", null, MX.WDL[MX.wd(o.date)], ", ", MX.dl(o.date)))),
+    H.createElement("section", { className: "mxfl-hero st-" + s }, H.createElement("span", { className: "t" }, SL[s] || ""), H.createElement("b", null, o.time, "–", zi(o.time, o.duration || 45)), H.createElement("span", { className: "m" }, l.topic ? l.topic + " · " : "", tname),
+      up && url ? H.createElement("a", { className: "mxfl-go", href: url, target: "_blank", rel: "noopener" }, "Войти в урок") : null),
+    H.createElement("section", { className: "mxfl-card" },
+      H.createElement("div", { className: "r" }, H.createElement("span", null, "Длительность"), H.createElement("b", null, (o.duration || 45) + " мин")),
+      price ? H.createElement("div", { className: "r" }, H.createElement("span", null, "Стоимость"), H.createElement("b", null, MX.rub(price))) : null,
+      H.createElement("div", { className: "r" }, H.createElement("span", null, "Оплата"), H.createElement("b", { className: pw ? "wait" : l.paid ? "ok" : "" }, pay))),
+    has ? H.createElement("div", { className: "mxfl-pb" }, c.jsx(pb, { lesson: l, emptyText: null })) : !up ? H.createElement("section", { className: "mxfl-card mxfl-empty" }, "Преподаватель ещё не добавил итоги урока") : null,
+    hw.length ? H.createElement("div", { className: "mxfl-lbl" }, "Домашнее задание") : null,
+    hw.length ? H.createElement("section", { className: "mxfl-card" }, hw.map((h) => H.createElement("button", { key: h.id, className: "r btn0", onClick: () => nav.push({ render: () => c.jsx(_x, { hwId: h.id }) }) }, H.createElement("span", null, h.title), H.createElement("b", null, h.status === "checked" ? "Проверено" : h.status === "submitted" ? "Сдано" : h.status === "returned" ? "Доработать" : "Сделать", " ›")))) : null);
+}
 function MXFSchedule() {
   const n = bs(), nav = vn(), t = yt();
   const mob = MXuseMob();
@@ -131637,7 +131662,7 @@ function MXFSchedule() {
   const past = n.range(st(t, -45), st(t, -1)).filter((l) => (l.status || "planned") !== "planned" || l.date < t).filter((l) => ma({ items: [l] }) !== "moved").sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 8);
   const move = (k) => { const w = st(wk, 7 * k); setWk(w); setDay(w <= t && t <= st(w, 6) ? t : w); };
   const SL = { planned: "Запланирован", live: "Идёт сейчас", done: "Был", unmarked: "Прошёл", missed: "Пропуск", cancelled: "Отменён" };
-  const row = (o, i) => { const s = MX.state(o), l = o.items[0] || {}, pw = MMpayWait(l, n.child, { settings: n.settings || {} }); return H.createElement("button", { key: o.groupKey + i, className: "mxm-les st-" + s, onClick: () => l.id && !l.virtual ? nav.push({ render: () => c.jsx(kb, { lessonId: l.id, date: l.date }) }) : null },
+  const row = (o, i) => { const s = MX.state(o), l = o.items[0] || {}, pw = MMpayWait(l, n.child, { settings: n.settings || {} }); return H.createElement("button", { key: o.groupKey + i, className: "mxm-les st-" + s, onClick: () => nav.push({ render: () => H.createElement(MXFLesson, { o }) }) },
     H.createElement("span", { className: "tm" }, o.date === sel ? o.time : MX.dl(o.date).replace(/ (\S{3})\S*$/, " $1"), H.createElement("small", null, o.date === sel ? (o.duration || 45) + " мин" : o.time)), H.createElement("span", { className: "nm" }, l.topic || "Урок", H.createElement("small", null, SL[s] || "")), pw ? H.createElement("span", { className: "st" }, "Ждёт оплаты") : null); };
   const T = mob ? "mxm-top" : "top";
   return H.createElement(H.Fragment, null,
@@ -133245,7 +133270,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="ed06c65ae2";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1c7308229e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -133693,6 +133718,32 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mxf .oldview{background:transparent!important}
 .mxm .mxf-mat>div{height:auto!important;flex:none!important}
 .mxf .mxf-chat .rounded-full.bg-black{display:none}
+</style><style id="mxfl-css">
+.mxfl{display:flex;flex-direction:column;gap:10px;padding:10px 20px 120px;max-width:720px;color:#111}
+.mxf:not(.mxm) .mxfl{padding:28px 40px 60px}
+.mxfl-h{display:flex;align-items:center;gap:12px;min-height:52px}
+.mxfl-h span{display:flex;flex-direction:column}.mxfl-h b{font-size:22px;font-weight:700;letter-spacing:-.02em}.mxfl-h small{font-size:13.5px;color:#6B6B70}
+.mxfl-bk{width:42px;height:42px;border-radius:21px;border:0;background:#fff;font-size:22px;display:grid;place-items:center;color:#111;flex:0 0 auto;cursor:pointer}
+.mxfl-hero{border-radius:26px;padding:20px;display:flex;flex-direction:column;background:linear-gradient(160deg,#EDE8FD,#E2DBFB);color:#111}
+.mxfl-hero.st-done,.mxfl-hero.st-unmarked{background:linear-gradient(160deg,#E6F6EC,#CFEEDA)}
+.mxfl-hero.st-missed,.mxfl-hero.st-cancelled{background:#ECECEE}
+.mxfl-hero.st-live{background:linear-gradient(160deg,#FDEBD3,#FBE2BA)}
+.mxfl-hero .t{font-size:13px;color:#55595D;font-weight:500}.mxfl-hero b{font-size:32px;font-weight:700;letter-spacing:-.03em;margin-top:2px}.mxfl-hero .m{font-size:15px;color:#45454A;margin-top:2px}
+.mxfl-go{margin-top:16px;height:50px;border-radius:25px;background:#111;color:#fff;display:grid;place-items:center;font-weight:600;font-size:15.5px;text-decoration:none}
+.mxfl-card{background:#fff;border-radius:22px;padding:2px 18px;display:flex;flex-direction:column}
+.mxfl-card .r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:15px}
+.mxfl-card .r+.r{border-top:1px solid #EEEEEE}.mxfl-card .r span{color:#6B6B70}.mxfl-card .r b{font-weight:600;text-align:right}
+.mxfl-card .r b.wait{color:#C77700}.mxfl-card .r b.ok{color:#1E8E4E}
+.mxfl-card .btn0{border:0;background:none;width:100%;font:inherit;cursor:pointer;text-align:left;padding:0}.mxfl-card .btn0 span{color:#111!important;font-weight:500}
+.mxfl-empty{padding:16px 18px;color:#6B6B70;font-size:14.5px}
+.mxfl-lbl{font-size:13px;color:#6B6B70;font-weight:500;margin:8px 4px 0}
+.mxfl-pb>div>*{margin-top:0}
+.theme-dark .mxfl{color:#F2F2F3}.theme-dark .mxfl-bk,.theme-dark .mxfl-card{background:#2A2A2D;color:#F2F2F3}
+.theme-dark .mxfl-card .r+.r{border-color:#3A3A3D}.theme-dark .mxfl-card .btn0 span{color:#F2F2F3!important}
+.theme-dark .mxfl-card .r b.wait{color:#F2B24C}.theme-dark .mxfl-card .r b.ok{color:#6BD394}
+.theme-dark .mxfl-go{background:#111}
+.mxf:not(.mxm) .mxfl-bk,.mxf:not(.mxm) .mxfl-card{background:#F4F4F5}
+.theme-dark .mxf:not(.mxm) .mxfl-bk,.theme-dark .mxf:not(.mxm) .mxfl-card{background:#2A2A2D}
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
