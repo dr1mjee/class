@@ -131622,7 +131622,7 @@ function MXFHome({ onAvatar, openChat }) {
       next ? H.createElement("section", { className: "mxm-next mxf-next" }, H.createElement("span", { className: "t" }, "Следующий урок · ", when(next)), H.createElement("b", { className: "n" }, next.time, "–", zi(next.time, next.duration || 45)), H.createElement("span", { className: "m" }, (next.items[0] && next.items[0].topic) ? next.items[0].topic + " · " : "", tname),
         next.meetUrl ? H.createElement("div", { className: "mxm-acts" }, H.createElement("a", { className: "mxm-bk", href: next.meetUrl, target: "_blank", rel: "noopener" }, "Войти в урок")) : null) : H.createElement("section", { className: "card mxm-zero" }, H.createElement("b", null, "Расписание скоро появится")),
       H.createElement("div", { className: "mxf-tiles" },
-        wbNow ? H.createElement("button", { className: "mxf-tile sky", onClick: () => nav.push({ render: () => H.createElement(MXWBLesson, { L: wbNow.L, d: wbNow.d, onBack: () => nav.pop(), onSubmit: (res) => MXWBsubmit(n, wbNow.L, res) }) }) }, H.createElement("span", null, "Тетрадь · урок " + wbNow.L.num), H.createElement("b", null, wbNow.L.titleRu), H.createElement("small", null, "6 заданий · около 15 минут")) : H.createElement("button", { className: "mxf-tile sky", onClick: () => hw || n.homework.length ? nav.push({ title: "Домашнее задание", render: () => H.createElement(MXFHomework, { embed: true }) }) : null }, H.createElement("span", null, "Домашнее задание"), H.createElement("b", null, hw ? hw.title : "Всё сдано"), H.createElement("small", null, hw ? (hw.due ? "сдать до " + MX.dl(hw.due) : hw.status === "returned" ? "на доработке" : "без срока") : "новых заданий нет")),
+        wbNow ? H.createElement("button", { className: "mxf-tile sky", onClick: () => nav.push({ render: () => H.createElement(MXWBLesson, { L: wbNow.L, d: wbNow.d, onBack: () => nav.pop(), onSubmit: (res) => MXWBsubmit(n, wbNow.L, res) }) }) }, H.createElement("span", null, "Workbook · урок " + wbNow.L.num), H.createElement("b", null, wbNow.L.titleRu), H.createElement("small", null, "6 заданий · около 15 минут")) : H.createElement("button", { className: "mxf-tile sky", onClick: () => hw || n.homework.length ? nav.push({ title: "Домашнее задание", render: () => H.createElement(MXFHomework, { embed: true }) }) : null }, H.createElement("span", null, "Домашнее задание"), H.createElement("b", null, hw ? hw.title : "Всё сдано"), H.createElement("small", null, hw ? (hw.due ? "сдать до " + MX.dl(hw.due) : hw.status === "returned" ? "на доработке" : "без срока") : "новых заданий нет")),
         H.createElement("button", { className: "mxf-tile " + (sum ? "peach" : "mint"), onClick: () => nav.setTab("pay") }, H.createElement("span", null, sum ? "К оплате" : "Оплата"), H.createElement("b", null, sum ? MX.rub(sum) : "Всё оплачено"), H.createElement("small", null, sum ? waits.length + " " + MX.plural(waits.length, "урок", "урока", "уроков").replace(/^\d+\s/, "") : "долгов нет"))),
       H.createElement("section", { className: "card mxm-rows" },
         H.createElement("button", { className: "mxm-row", onClick: openChat }, H.createElement("span", { className: "mxm-me" }, H.createElement("span", { className: "av" }, n.settings.photo ? H.createElement("img", { src: n.settings.photo, alt: "" }) : MXini(tname)), H.createElement("span", null, H.createElement("b", null, "Чат с преподавателем"), H.createElement("small", null, last ? (last.from === "teacher" ? tname + ": " : "Вы: ") + (last.text || "фото") : "Написать " + tname))), n.unread ? H.createElement("span", { className: "cnt" }, n.unread) : H.createElement("span", { className: "chev" }, "›")),
@@ -131718,7 +131718,13 @@ function MXWBSpeakItem({ j, text, best, onScore }) {
       sc != null ? H.createElement("span", { className: "wbscore " + (sc >= 70 ? "ok" : "no") }, H.createElement("b", null, sc), H.createElement("small", null, sc >= 90 ? "Отлично!" : sc >= 70 ? "Хорошо!" : "Попробуйте ещё раз")) : st && st.err ? H.createElement("span", { className: "wberr" }, st.err) : null) : null);
 }
 function MXWBspkIc() { return H.createElement("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" }, H.createElement("path", { d: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" }), H.createElement("path", { d: "M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" })); }
-function MXWBLesson({ L, d, onBack, onSubmit, preview }) {
+function MXWBScroll({ children }) {
+  const box = H.useRef(null);
+  return H.createElement("div", { className: "wbwrap" }, H.createElement("div", { ref: box, className: "wbscroll" }, children), H.createElement(MaoMat_LRail, { box }));
+}
+function MXWBLesson(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBLessonIn, p)); }
+function MXWBDetail(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBDetailIn, p)); }
+function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
   const T = H.useMemo(() => MXWBtasks(L, d), [L.key]);
   const [S, setS] = H.useState({ done: {}, miss: {}, fill: {}, build: {}, speak: {} });
   const [sent, setSent] = H.useState(null);
@@ -131752,6 +131758,7 @@ function MXWBLesson({ L, d, onBack, onSubmit, preview }) {
     preview ? null : H.createElement("button", { className: "wbsend", disabled: doneN < total || busy, onClick: send }, busy ? "Отправляем…" : doneN < total ? "Осталось ответить: " + (total - doneN) : "Отправить преподавателю"));
 }
 function MXWBready(id) { return id === "mm_hy1"; }
+function MXname(kind, b) { return "Maomao Chinese " + (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(typeof b === "string" ? MaoMat_tb(b) : b)).replace(/\D+/g, ""); }
 function MXWBlessons(id) { return (MaoMat_tb(id) && MaoMat_tb(id).lessons || []).map((l, i) => MaoMat_READY[id + ":" + (i + 1)]).filter((L) => L && L.num && MXWB_DATA[L.num]); }
 function MXattOf(n, id) { return (n.toCheck || []).filter((h) => h.studentId === id).length + (n.workbook || []).filter((x) => x.studentId === id && !x.seen).length; }
 function MXattAll(n) { return (n.activeStudents || []).reduce((a, s2) => a + MXattOf(n, s2.id), 0); }
@@ -131772,7 +131779,9 @@ function MXFwb(n) { return window.__mmDemoWB ? { data: window.__mmDemoWB } : Mr(
 function MXShelf({ student }) {
   const isS = !!student;
   const n = isS ? bs() : Kt(), nav = vn();
-  const [view, setView] = H.useState(null);
+  const [view, setView0] = H.useState(null);
+  const rootRef = H.useRef(null);
+  const setView = (v) => { setView0(v); setTimeout(() => { document.querySelectorAll(".mxm-main,.view,.matbg").forEach((e) => { e.scrollTop = 0; }); }, 0); };
   const books = MaoMat_BOOKS.filter((b) => /^mm_hy/.test(b.id));
   const bookReady = (b) => (b.lessons || []).some((_, i) => MaoMat_READY[b.id + ":" + (i + 1)]);
   const gotB = new Set((isS && n.child && n.child.books) || []), gotW = new Set((isS && n.child && n.child.workbooks) || []);
@@ -131781,16 +131790,16 @@ function MXShelf({ student }) {
   if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
   const tile = (kind, b) => { const s2 = st(kind, b), num = MaoMat_label(b).replace(/\D+/g, "");
     return H.createElement("button", { key: kind + b.id, className: "book" + (s2 === "open" ? "" : " lock") + (kind === "w" ? " wbk" : ""), onClick: () => s2 === "open" ? setView({ kind, id: b.id }) : tt(s2 === "soon" ? "Скоро появится" : "Откроет преподаватель") },
-      H.createElement("span", { className: "cov" }, H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "" }), kind === "w" ? H.createElement("span", { className: "wbband" }, "Тетрадь") : null),
-      H.createElement("b", null, kind === "w" ? "Тетрадь " + num : MaoMat_label(b)), s2 !== "open" ? H.createElement("span", { className: "tag soon" }, s2 === "soon" ? "Скоро" : "Недоступно") : null); };
+      H.createElement("span", { className: "cov" }, H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "" })),
+      H.createElement("b", null, MXname(kind, b)), s2 !== "open" ? H.createElement("span", { className: "tag soon" }, s2 === "soon" ? "Скоро" : "Недоступно") : null); };
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
-    H.createElement("div", { className: "shlbl" }, "Учебники"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("b", b))),
-    H.createElement("div", { className: "shlbl" }, "Тетради"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("w", b))));
+    H.createElement("div", { className: "shlbl" }, "Textbooks"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("b", b))),
+    H.createElement("div", { className: "shlbl" }, "Workbooks"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("w", b))));
 }
 function MXShelfBook({ tb, isS, n, nav, onBack }) {
   const u = MaoMat_UNITS[tb.id], reach = isS ? MaoMat_reach(n.lessons, n.child.id, tb.id) : 1e9;
   let k = 0; const nums = (tb.lessons || []).map((l) => /^Повторение/.test(l[1] || "") ? 0 : ++k);
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[tb.id], alt: "", className: "bcov" }), H.createElement("h1", null, MaoMat_label(tb))),
+  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[tb.id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("b", tb))),
     H.createElement("div", { className: "lessons" }, nums.map((num, i) => { const l = tb.lessons[i], L = MaoMat_READY[tb.id + ":" + (i + 1)], rev = !num || u && u.review && u.review(i + 1), ok = !!L && i + 1 <= reach;
       return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut"), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev && !/^Повт/.test(l[1] || "") ? "Повторение · " : "", l[1] || l[0], H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
 }
@@ -131801,29 +131810,29 @@ function MXShelfWB({ id, isS, n, nav, onBack }) {
   const mine = isS ? (wb.data || []).filter((x) => x.studentId === n.child.id) : [];
   const cur = isS ? MXWBcur(n) : null;
   const open = (L, preview) => nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWB_DATA[L.num], preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) });
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[id], alt: "", className: "bcov" }), H.createElement("h1", null, "Тетрадь " + MaoMat_label(tb).replace(/\D+/g, ""))),
+  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
     H.createElement("div", { className: "lessons" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
-      return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null, H.createElement("span", { className: "nb" }, L.num)); })));
+      return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
 function MXWBTeacher({ r, id }) {
   const nav = vn();
   const list = (r.workbook || []).filter((x) => x.studentId === id).sort((a, b) => (b.at || 0) - (a.at || 0));
   if (!list.length) return null;
-  return H.createElement("div", { className: "mxwbt" }, H.createElement("div", { className: "hrow", style: { margin: "0 0 8px" } }, H.createElement("h2", null, "Тетрадь")),
+  return H.createElement("div", { className: "mxwbt" }, H.createElement("div", { className: "hrow", style: { margin: "0 0 8px" } }, H.createElement("h2", null, "Workbook")),
     H.createElement("div", { className: "mxwbt-l" }, list.map((x) => H.createElement("button", { key: x.id, className: "mxwbt-r", onClick: () => { if (!x.seen) { x.seen = true; if (!window.__demo) wa(Me(De, "workbook", x.id), { seen: true }).catch(() => {}); } nav.push({ render: () => H.createElement(MXWBDetail, { x }) }); } },
       !x.seen ? H.createElement("i", { className: "newdot" }) : null,
       H.createElement("span", { className: "two" }, H.createElement("b", null, "Урок " + x.num + " · " + x.title), H.createElement("small", null, x.at ? MX.dl(new Date(x.at).toISOString().slice(0, 10)) : "")),
       H.createElement("span", { className: "pts" }, (x.parts || []).filter((p) => p.n).map((p) => H.createElement("i", { key: p.t, className: p.ok === p.n ? "dg" : p.ok >= p.n / 2 ? "dm" : "dl" }))),
       H.createElement("b", { className: "sc" + (x.score >= x.total * 0.7 ? " good" : "") }, x.score + " из " + x.total), H.createElement("span", { className: "chev" }, "›")))));
 }
-function MXWBDetail({ x }) {
+function MXWBDetailIn({ x }) {
   const nav = vn(), mob = MXuseMob();
   const L = MaoMat_READY[x.key], d = L && MXWB_DATA[L.num];
   const T = L && d ? MXWBtasks(L, d) : null;
   const res = x.res || [];
   const txt = (i, it) => i === 0 ? it[0] + " — " + it[1][it[2]] : i === 1 ? it[0] + " — " + it[1][it[2]] : i === 2 ? it[0] + it[2] + it[1] : i === 3 ? it[1].join("") + it[2] : i === 4 ? it[0] + " — " + it[1][it[2]] : it;
   return H.createElement("div", { className: "wb wbd" }, H.createElement("div", { className: "wbtop" }, H.createElement("button", { className: "wbbk", "aria-label": "Назад", onClick: () => nav.pop() }, "‹"), H.createElement("div", { className: "wblt" }, H.createElement("span", { className: "pill" }, "Урок " + x.num), H.createElement("small", null, x.title))),
-    H.createElement("section", { className: "wbhero " + (x.score >= x.total * 0.7 ? "mint" : "peach") }, H.createElement("span", { className: "t" }, "Тетрадь" + (x.at ? " · " + MX.dl(new Date(x.at).toISOString().slice(0, 10)) : "")), H.createElement("b", null, x.score + " из " + x.total), H.createElement("span", { className: "m" }, "с первой попытки")),
+    H.createElement("section", { className: "wbhero " + (x.score >= x.total * 0.7 ? "mint" : "peach") }, H.createElement("span", { className: "t" }, "Workbook" + (x.at ? " · " + MX.dl(new Date(x.at).toISOString().slice(0, 10)) : "")), H.createElement("b", null, x.score + " из " + x.total), H.createElement("span", { className: "m" }, "с первой попытки")),
     T ? T.map((t, i) => { const p = (x.parts || []).find((q) => q.t === i); if (!p || !p.n) return null; const r = String(res[i] || "");
       return H.createElement("section", { key: i, className: "wbtask" }, H.createElement("div", { className: "wbth" }, H.createElement("span", { className: "tn" }, i + 1), H.createElement("b", null, MXWB_TITLES[i]), H.createElement("span", { className: "wbdsc" + (p.ok === p.n ? " good" : "") }, p.ok + " из " + p.n)),
         H.createElement("div", { className: "wbcard" }, t.map((it, j) => { const sp = i === 5 ? (x.speak || [])[j] : null, ok = i === 5 ? sp != null && sp >= 70 : r[j] === "1";
@@ -131839,8 +131848,8 @@ function MXMatAccess({ a }) {
     H.createElement("div", { className: "mxmat" }, books.map((b) => { const rb = (b.lessons || []).some((_, i) => MaoMat_READY[b.id + ":" + (i + 1)]), rw = MXWBready(b.id), ready = rb || rw;
       const rr = MaoMat_reach(r.lessons, a.id, b.id);
       return H.createElement("div", { key: b.id, className: "mxmat-r" + (ready ? "" : " soon") }, H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "" }),
-        H.createElement("span", { className: "t" }, H.createElement("b", null, MaoMat_label(b)), H.createElement("small", null, !ready ? "Скоро" : has("books", b.id) || has("workbooks", b.id) ? rr ? "Пройдено уроков: " + rr : "Откроется с первой отметки урока" : "Не выдано")),
-        ready ? H.createElement("span", { className: "sw2" }, [["books", "Учебник", rb], ["workbooks", "Тетрадь", rw]].map(([k, t, ok]) => H.createElement("button", { key: k, className: has(k, b.id) ? "on" : "", disabled: !ok, onClick: async () => { await flip(k, b.id); force((x) => x + 1); } }, t))) : null); })));
+        H.createElement("span", { className: "t" }, H.createElement("b", null, "Maomao Chinese " + MaoMat_label(b).replace(/\D+/g, "")), H.createElement("small", null, !ready ? "Скоро" : has("books", b.id) || has("workbooks", b.id) ? rr ? "Пройдено уроков: " + rr : "Откроется с первой отметки урока" : "Не выдано")),
+        ready ? H.createElement("span", { className: "sw2" }, [["books", "Textbook", rb], ["workbooks", "Workbook", rw]].map(([k, t, ok]) => H.createElement("button", { key: k, className: has(k, b.id) ? "on" : "", disabled: !ok, onClick: async () => { await flip(k, b.id); force((x) => x + 1); } }, t))) : null); })));
 }
 function MXFLesson({ o }) {
   const n = bs(), nav = vn(), t = yt();
@@ -133483,7 +133492,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="454d7e1f7e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="07206a4f6e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -133962,11 +133971,11 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mxfl-go{background:#111}
 .mxf:not(.mxm) .mxfl-bk,.mxf:not(.mxm) .mxfl-card{background:#F4F4F5}
 .theme-dark .mxf:not(.mxm) .mxfl-bk,.theme-dark .mxf:not(.mxm) .mxfl-card{background:#2A2A2D}
-</style><link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
-<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogItCc0LDQvtC80LDQviDQmtC70LDRgdGBIiwgInNob3J0X25hbWUiOiAi0JzQsNC+0LzQsNC+INCa0LvQsNGB0YEiLCAic3RhcnRfdXJsIjogIi4iLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiI0Y0RjRGNSIsICJ0aGVtZV9jb2xvciI6ICIjRjRGNEY1IiwgImljb25zIjogW3sic3JjIjogImh0dHBzOi8vY2xhc3MubWFvbWFvLXNjaG9vbC5jb20vaWNvbi0xOTIucG5nP3Y9MiIsICJzaXplcyI6ICIxOTJ4MTkyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIn0sIHsic3JjIjogImh0dHBzOi8vY2xhc3MubWFvbWFvLXNjaG9vbC5jb20vaWNvbi01MTIucG5nP3Y9MiIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55In1dfQ==" />
+</style><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" />
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogItCc0LDQvtC80LDQviDQmtC70LDRgdGBIiwgInNob3J0X25hbWUiOiAi0JzQsNC+0LzQsNC+INCa0LvQsNGB0YEiLCAic3RhcnRfdXJsIjogIi4iLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiI0Y0RjRGNSIsICJ0aGVtZV9jb2xvciI6ICIjRjRGNEY1IiwgImljb25zIjogW3sic3JjIjogImh0dHBzOi8vY2xhc3MubWFvbWFvLXNjaG9vbC5jb20vaWNvbi0xOTIucG5nP3Y9MyIsICJzaXplcyI6ICIxOTJ4MTkyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIn0sIHsic3JjIjogImh0dHBzOi8vY2xhc3MubWFvbWFvLXNjaG9vbC5jb20vaWNvbi01MTIucG5nP3Y9MyIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55In1dfQ==" />
 <style id="mxwb-css">
 .wb,.wbl{display:flex;flex-direction:column;color:#111}
 .wb{padding:6px 20px 40px}.wbl{padding:0 20px 8px}
@@ -134096,7 +134105,22 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .wbth b{flex:1}.wbdsc{white-space:nowrap}
 .mxm .matbg .shlbl{padding:0 24px}
 </style>
-</head>
+<style id="mxwb3-css">
+.oldview:has(> .wbwrap){display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden!important}
+.wbwrap{position:relative;flex:1 1 auto;min-height:0;height:100%}
+.wbscroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.wbscroll::-webkit-scrollbar{display:none}
+.wbwrap .mm-lrail{right:6px;top:18px;bottom:18px}
+.wbwrap .wb{padding-right:28px}.mxm .wbwrap .wb{padding-right:20px}
+@media (hover:none){.wbwrap .mm-lrail{display:none}}
+.theme-dark .wbwrap .mm-lrail-t{background:rgba(255,255,255,.1)}.theme-dark .wbwrap .mm-lrail-b{background:rgba(255,255,255,.42)}
+.theme-dark .wbwrap .mm-lrail:hover .mm-lrail-b,.theme-dark .wbwrap .mm-lrail.drag .mm-lrail-b{background:#F2F2F3}
+.matbg .book b{white-space:normal!important;line-height:1.25}
+.matbg .les .wbt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.matbg .les .wbres{position:static!important;transform:none!important;display:inline-block}
+.matbg .les .wbres.go{padding:4px 10px;border-radius:10px;font-size:12.5px;background:#fff}
+.mxm .matbg .lhead h1{white-space:normal!important;overflow:visible!important;font-size:21px!important;line-height:1.2}
+</style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
 <div id="root"><div id="mm-boot" class="mxboot"><b>Maomao School</b><small>© 2026 Maomao School</small></div></div>
