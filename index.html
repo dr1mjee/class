@@ -4021,6 +4021,16 @@ function MaoMat_playClip(clip, key, onEnd) {
     };
     au.onended = () => fin(!0);
     au.onerror = () => { fin(!1); tt("Не удалось загрузить аудио"); };
+    if (/\//.test(track)) {
+      /* целый файл озвучки: play() сразу в момент нажатия — без ожидания метаданных (иначе iPhone молчит) */
+      clearInterval(MaoMat_audioTimer);
+      if (au.getAttribute("data-src") !== src) { au.setAttribute("data-src", src); au.preload = "auto"; au.src = src; }
+      else { try { au.currentTime = 0; } catch {} }
+      MaoMat_setKey(key);
+      const pr = au.play();
+      pr && pr.catch && pr.catch(() => fin(!1));
+      return;
+    }
     if (au.getAttribute("data-src") !== src) {
       au.setAttribute("data-src", src);
       au.src = src;
@@ -4063,6 +4073,46 @@ function MaoMat_Player({ clip, k }) {
       }),
       c.jsx("div", { className: "mm-player-track", onClick: seek, children: c.jsx("div", { className: "mm-player-fill", style: { width: (100 * pos) / len + "%" } }) }),
       c.jsx("span", { className: "mm-player-time", children: MaoMat_fmt(pos) + " / " + MaoMat_fmt(len) }),
+    ],
+  });
+}
+/* задание на слух без общей записи: фразы задания по очереди (озвучка Maomao Chinese) */
+function MaoMat_taskSeq(t) {
+  if (Array.isArray(t.script)) return t.script.map((x) => (Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean);
+  return (t.items || []).map((x) => x.script).filter(Boolean);
+}
+let MaoMat_seqRun = 0;
+function MaoMat_seqPlay(lines, k, onStep) {
+  const my = ++MaoMat_seqRun;
+  const step = (i) => {
+    if (my !== MaoMat_seqRun) return;
+    if (i >= lines.length) { onStep && onStep(-1); return; }
+    onStep && onStep(i);
+    MaoMat_speak(lines[i], k + ":" + i, () => setTimeout(() => step(i + 1), 900));
+  };
+  step(0);
+}
+function MaoMat_SeqPlayer({ lines, k }) {
+  const cur = MaoMat_useSpeaking();
+  const [p, setP] = H.useState(-1);
+  const on = p >= 0;
+  H.useEffect(() => { if (on && cur && cur.indexOf(k + ":") !== 0) { MaoMat_seqRun++; setP(-1); } }, [cur]);
+  H.useEffect(() => { if (!on || cur) return; const t = setTimeout(() => { if (!MaoMat_speakKey) setP(-1); }, 2200); return () => clearTimeout(t); }, [cur, on]);
+  H.useEffect(() => () => { if (p >= 0) { MaoMat_seqRun++; MaoMat_stop(); } }, []);
+  const toggle = () => { if (on) { MaoMat_seqRun++; MaoMat_stop(); setP(-1); } else MaoMat_seqPlay(lines, k, setP); };
+  const n = lines.length;
+  return c.jsxs("div", {
+    className: "mm-player",
+    children: [
+      c.jsx("button", {
+        type: "button",
+        onClick: toggle,
+        className: Te("mm-player-btn", on && "mm-player-on"),
+        "aria-label": on ? "Пауза" : "Слушать",
+        children: c.jsx("svg", { viewBox: "0 0 24 24", children: on ? c.jsx("path", { d: "M8 6.5v11M16 6.5v11" }) : c.jsx("path", { d: "M8.5 6.2v11.6L18 12z" }) }),
+      }),
+      c.jsx("div", { className: "mm-player-track", children: c.jsx("div", { className: "mm-player-fill", style: { width: (on ? (100 * (p + 1)) / n : 0) + "%" } }) }),
+      c.jsx("span", { className: "mm-player-time", children: on ? p + 1 + " / " + n : n + " " + dn(n, ["фраза", "фразы", "фраз"]) }),
     ],
   });
 }
@@ -127229,6 +127279,7 @@ function MaoMat_SpeakBtn({ text, k, size = 32, onClick }) {
 function MaoMat_zoom() {
   return 1.1 * Math.max(1.2, Math.min(1.5, (window.innerWidth || 1280) / 1060));
 }
+try { const _mmz = () => document.documentElement.style.setProperty("--mmz", String(MaoMat_zoom())); _mmz(); window.addEventListener("resize", _mmz); } catch (e) {}
 function MaoMat_isWide() {
   return !!(window.matchMedia && window.matchMedia("(min-width: 1024px)").matches);
 }
@@ -127498,9 +127549,12 @@ function MaoMat_LessonScreen({ lesson: L }) {
 
             canHover && c.jsx(MaoMat_LRail, { box }),
             canHover && ink && c.jsx(MaoMat_Ink, { box, dark }),
+            canHover && !bar && c.jsx("div", { className: "mm-lbar-hot", onMouseEnter: showBar, style: { position: "absolute", top: 0, left: 0, right: 0, height: 18, zIndex: 5 } }),
             c.jsx("div", {
               className: "shrink-0 mm-lbar mm-lbar2",
-              style: false
+              onMouseEnter: canHover ? showBar : void 0,
+              onMouseLeave: canHover ? hideBar : void 0,
+              style: canHover
                 ? {
                     position: "absolute",
                     top: 0,
@@ -127764,7 +127818,7 @@ function MaoMat_Present({ L, onClose }) {
     if (s.t === "word") MaoMat_speak(s.w.h, "pr:w");
     else if ((s.t === "gram" || s.t === "colloc") && s.ex) MaoMat_speak(s.ex[3] || s.ex[0], "pr:g");
     else if (s.t === "line") MaoMat_speak(MaoMat_said(s.tx.lines[s.li][1]), "pr:l");
-    else if (s.t === "task" && s.tk.audio) MaoMat_audioBusy() ? MaoMat_stop() : MaoMat_playClip(s.tk.audio, "p:" + s.tk.id);
+    else if (s.t === "task" && s.tk.audio) MaoMat_audioBusy() ? (MaoMat_seqRun++, MaoMat_stop()) : s.tk.audio[0] === "silence" ? MaoMat_seqPlay(MaoMat_taskSeq(s.tk), "p:" + s.tk.id) : MaoMat_playClip(s.tk.audio, "p:" + s.tk.id);
   };
   H.useEffect(() => {
     const k = (e) => {
@@ -128031,7 +128085,7 @@ function MaoMat_Present({ L, onClose }) {
     body = center(
       [
         numTitle(s.ki + 1, MaoMat_bank(s.tk.title)[0]),
-        s.tk.audio && c.jsx("div", { style: { transform: "scale(1.25)", transformOrigin: "center" }, children: c.jsx(MaoMat_Player, { clip: s.tk.audio, k: "p:" + s.tk.id }) }, "pl"),
+        s.tk.audio && c.jsx("div", { style: { transform: "scale(1.25)", transformOrigin: "center" }, children: s.tk.audio[0] === "silence" ? c.jsx(MaoMat_SeqPlayer, { lines: MaoMat_taskSeq(s.tk), k: "p:" + s.tk.id }) : c.jsx(MaoMat_Player, { clip: s.tk.audio, k: "p:" + s.tk.id }) }, "pl"),
         s.ii === 0 && s.tk.sample &&
           c.jsxs(
             "div",
@@ -128943,7 +128997,7 @@ function MaoMat_WordGrid({ words, R }) {
       children: words.map((w) => {
         const k = "w:" + w.h;
         const tap = () => {
-          R.next(k);
+          R.next(k) === 1 && MaoMat_speak(w.h.replace(/…+/g, ""), k);
         };
         const n = [...String(w.h)].length;
         return c.jsxs(
@@ -128958,7 +129012,6 @@ function MaoMat_WordGrid({ words, R }) {
               c.jsx("div", { className: "font-zh mm-wt-h", style: { fontSize: Math.min(26, Math.floor(92 / Math.max(1, n))) }, children: MaoMat_hd(w.h) }),
               R.py(k) && c.jsx("div", { className: "mm-wt-py", children: w.py }),
               R.ru(k) && c.jsx("div", { className: "mm-wt-ru", children: w.ru }),
-              c.jsx("span", { className: "mm-wspk", children: c.jsx(MaoMat_SpeakBtn, { text: w.h.replace(/…+/g, ""), k, size: 28 }) }),
             ],
           },
           w.h,
@@ -128972,7 +129025,7 @@ function MaoMat_WordGrid({ words, R }) {
       const on = cur === k;
       const stg = R.get(k);
       const tap = () => {
-        R.next(k);
+        R.next(k) === 1 && MaoMat_speak(w.h.replace(/…+/g, ""), k);
       };
       return c.jsxs(
         "div",
@@ -128987,7 +129040,7 @@ function MaoMat_WordGrid({ words, R }) {
           ),
           style: { height: 176, containerType: "inline-size", position: "relative" },
           children: [
-            c.jsx("span", { className: "mm-wspk", children: c.jsx(MaoMat_SpeakBtn, { text: w.h.replace(/…+/g, ""), k, size: 32 }) }),
+
             c.jsx("div", { className: "font-zh leading-none whitespace-nowrap", style: { fontSize: MaoMat_fitZh(w.h, 44) }, children: MaoMat_hd(w.h) }),
             c.jsx("div", {
               className: "text-[15px] text-black/55 mt-3",
@@ -129021,7 +129074,7 @@ function MaoMat_Focus({ words, index, onIndex, onClose, R }) {
     n >= 0 && n < words.length && onIndex(n);
   };
   const tap = () => {
-    R.next(k);
+    R.next(k) === 1 && MaoMat_speak(w.h.replace(/…+/g, ""), k);
   };
   H.useEffect(() => {
     MaoMat_stop();
@@ -130912,7 +130965,7 @@ function MaoMat_Tasks({ L }) {
                       }),
                   ],
                 }),
-                t.audio && c.jsx(MaoMat_Player, { clip: t.audio, k: "t:" + t.id }),
+                t.audio && (t.audio[0] === "silence" ? c.jsx(MaoMat_SeqPlayer, { lines: MaoMat_taskSeq(t), k: "t:" + t.id }) : c.jsx(MaoMat_Player, { clip: t.audio, k: "t:" + t.id })),
                 t.say && c.jsx(MaoMat_MMSay, { text: t.say, k: "t:" + L.key + t.id }),
                 t.choices && c.jsx("div", { className: "mm-choices", children: t.choices.map(([l, o]) => c.jsxs("div", { className: "mm-choice", children: [c.jsx("b", { children: l }), c.jsx("span", { className: "mm-zh", children: MaoMat_Z(o) })] }, l)) }),
                 t.sample &&
@@ -133513,7 +133566,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="99e089345f";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="ab7a78fe3e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134277,7 +134330,8 @@ html:not(.zz) body .theme-dark .mm-layer .mm-lrail-t{background:rgba(255,255,255
 
 </style><style id="mm-bar2">
 .mm-layer .mm-lpills-m{display:none!important}
-html .mm-layer .mm-lbar2{position:relative!important;transform:none!important;opacity:1!important;background:transparent!important;box-shadow:none!important}
+@media not all and (hover:hover) and (pointer:fine){html .mm-layer .mm-lbar2{position:relative!important;transform:none!important;opacity:1!important;background:transparent!important;box-shadow:none!important}}
+@media (hover:hover) and (pointer:fine){html:not(.zz) body .mm-layer .mm-lbar.mm-lbar2{background:rgba(238,243,243,.94)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}html:not(.zz) body .theme-dark .mm-layer .mm-lbar.mm-lbar2{background:rgba(24,25,26,.94)!important}}
 html:not(.zz) .mm-layer:not(.mm-g):not(.mm-show)>.mm-lbar2~.overflow-y-auto>div{padding-top:4px!important}
 html:not(.zz) .mm-layer .mm-lbar2~.overflow-y-auto>div>section:first-child>.mm-sect{padding-top:12px!important}
 html .mm-layer .mm-lbar2 .font-semibold{display:block!important;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-size:17px!important;font-weight:700!important;line-height:1.2!important}
@@ -134303,25 +134357,8 @@ html:not(.zz) body .theme-dark .mm-layer .mm-num:not(.mm-num-sm):not(.mm-plq .mm
 </style><style id="mxwb5-css">
 .wbplayer .bar{display:block!important;justify-content:initial!important}
 .wbplayer .bar i{margin:0!important}
-@media (min-width:900px){
-.mxf:not(.mxm) .wbwrap .wb,.mmx:not(.mxm) .wbwrap .wb{max-width:1200px;padding:22px 36px 60px!important}
-.mxf:not(.mxm) .wbwrap .wbtask{padding:24px 28px 12px;border-radius:28px;margin-top:18px}
-.mxf:not(.mxm) .wbwrap .wbth b{font-size:20px}
-.mxf:not(.mxm) .wbwrap .wbth .tn{width:36px;height:36px;border-radius:18px;font-size:16px}
-.mxf:not(.mxm) .wbwrap .wbzq{font-size:25px}
-.mxf:not(.mxm) .wbwrap .wbopt{min-height:54px;padding:0 24px}
-.mxf:not(.mxm) .wbwrap .wbopt.zh{font-size:23px}
-.mxf:not(.mxm) .wbwrap .wbopt.py{font-size:21px}
-.mxf:not(.mxm) .wbwrap .wbchip{height:52px;min-width:64px;font-size:23px;padding:0 22px}
-.mxf:not(.mxm) .wbwrap .wbn{width:30px;height:30px;border-radius:15px;font-size:14px}
-.mxf:not(.mxm) .wbwrap .wbplayer .pp{width:46px;height:46px;border-radius:23px}
-.mxf:not(.mxm) .wbwrap .wbplayer small{font-size:14px}
-.mxf:not(.mxm) .wbwrap .wbspk{width:46px;height:46px;border-radius:23px}
-.mxf:not(.mxm) .wbwrap .wbmic,.mxf:not(.mxm) .wbwrap .wbscore{height:50px}
-.mxf:not(.mxm) .wbwrap .wbitem{font-size:18px}
-.mxf:not(.mxm) .wbwrap .wbru{font-size:17.5px}
-.mxf:not(.mxm) .wbwrap .dl .who{font-size:14px}
-.mxf:not(.mxm) .wbwrap .wbslot{height:48px;min-width:64px}
+@media (min-width:1024px){
+.mxf:not(.mxm) .wbwrap .wb,.mmx:not(.mxm) .wbwrap .wb{zoom:var(--mmz,1.3);max-width:1040px;padding:14px 28px 56px!important}
 }
 </style><style id="mm-wspk-css">.mm-wt{position:relative}.mm-wspk{position:absolute;top:10px;right:10px;z-index:1}.mm-wt .mm-wspk{top:6px;right:6px}</style><style id="mxwb6-css">
 /* Workbook ближе к уроку учебника */
@@ -134337,8 +134374,25 @@ html:not(.zz) body .theme-dark .mm-layer .mm-num:not(.mm-num-sm):not(.mm-plq .mm
 .theme-dark .mxf:not(.mxm) .wbwrap,.mxf.theme-dark:not(.mxm) .wbwrap{background:linear-gradient(165deg,#1F2726 0%,#1C1F21 45%,#18191A 100%)}
 .mxf:not(.mxm) .wbwrap .wbtask{box-shadow:none}
 .wbwrap .wbq .wbzq{font-size:21px!important;color:inherit}
-.mxf:not(.mxm) .wbwrap .wbq .wbzq{font-size:23px!important}
 .wbwrap .wbplayer{max-width:380px}
+</style><style id="mm-slotfill-css">
+html:not(.zz) body .mm-layer .mm-tcard .mm-slot.mm-slot-fill{background:#E6E0FB!important;border:1.5px solid #B7AAF2!important;color:#111!important;font-weight:500}
+html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-slot.mm-slot-fill{background:#3D3760!important;border:1.5px solid #7D70C9!important;color:#F2F2F3!important}
+html:not(.zz) body .mm-layer .mm-tcard .mm-slot.mm-slot-ok{background:#E3F4E9!important;border:1.5px solid #2F9E5B!important;color:#1E7A45!important}
+html:not(.zz) body .mm-layer .mm-tcard .mm-slot.mm-slot-bad{background:#FDE8E8!important;border:1.5px solid #E5484D!important;color:#C9373C!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-slot.mm-slot-ok{background:#1F3A2A!important;color:#7FD3A0!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-slot.mm-slot-bad{background:#3E2224!important;color:#F29A9D!important}
+</style><style id="mm-show-dark">
+html:not(.zz) body .theme-dark .mm-show .mm-sh-ltitle{background:#2A2A2D!important;color:#C9C9CE!important;box-shadow:none!important}
+html:not(.zz) body .theme-dark .mm-show .mm-sh-btn{background:#2A2A2D!important;color:#F2F2F3!important;box-shadow:none!important}
+html:not(.zz) body .theme-dark .mm-show .mm-sh-btn svg{stroke:currentColor}
+html:not(.zz) body .theme-dark .mm-show .mm-sh-btn-go{background:#F2F2F3!important;color:#111!important}
+html:not(.zz) body .theme-dark .mm-show .mm-sh-count{color:rgba(242,242,243,.55)!important}
+html:not(.zz) body .theme-dark .mm-show .mm-sh-sub,html:not(.zz) body .theme-dark .mm-show .mm-sh-thead,html:not(.zz) body .theme-dark .mm-show .mm-sh-who{color:rgba(242,242,243,.6)!important}
+html:not(.zz) body .theme-dark .mm-show .mm-sh-thead .mm-txk{color:#4FBF7F!important}
+html:not(.zz) body .theme-dark .mm-show .mm-chat-head,html:not(.zz) body .theme-dark .mm-show .mm-chat-top{background:transparent!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-chat{background:#2A2A2D!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-chat-top{border-color:#3A3A3D!important}
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
