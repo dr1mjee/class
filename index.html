@@ -131678,7 +131678,7 @@ function MXWBdrag(e, el, onDrop) {
 }
 function MXWBshake(el) { if (!el) return; el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); setTimeout(() => el.classList.remove("bad"), 500); }
 function MXWBOpts({ opts, ans, done, onPick, zh, col, py }) {
-  return H.createElement("div", { className: "wbopts" + (col ? " col" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false); MXWBshake(e.currentTarget); } } }, o)));
+  return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false); MXWBshake(e.currentTarget); } } }, o)));
 }
 function MXWBPlayer({ lines }) {
   const [p, setP] = H.useState(-1);
@@ -131782,8 +131782,6 @@ function MXShelf({ student }) {
   const bookReady = (b) => (b.lessons || []).some((_, i) => MaoMat_READY[b.id + ":" + (i + 1)]);
   const gotB = new Set((isS && n.child && n.child.books) || []), gotW = new Set((isS && n.child && n.child.workbooks) || []);
   const st = (kind, b) => { const ready = kind === "b" ? bookReady(b) : MXWBready(b.id); if (!ready) return "soon"; if (!isS) return "open"; return (kind === "b" ? gotB : gotW).has(b.id) ? "open" : "shut"; };
-  if (view && view.kind === "b") return H.createElement(MXShelfBook, { tb: books.find((b) => b.id === view.id), isS, n, nav, onBack: () => setView(null) });
-  if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
   H.useLayoutEffect(() => {
     const root = rootRef.current; if (!root || view) return;
     const fit = () => {
@@ -131795,10 +131793,12 @@ function MXShelf({ student }) {
     fit(); const t = setTimeout(fit, 300); window.addEventListener("resize", fit);
     return () => { clearTimeout(t); window.removeEventListener("resize", fit); };
   });
+  if (view && view.kind === "b") return H.createElement(MXShelfBook, { tb: books.find((b) => b.id === view.id), isS, n, nav, onBack: () => setView(null) });
+  if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
   const tile = (kind, b) => { const s2 = st(kind, b), num = MaoMat_label(b).replace(/\D+/g, "");
     return H.createElement("button", { key: kind + b.id, className: "book" + (s2 === "open" ? "" : " lock") + (kind === "w" ? " wbk" : ""), onClick: () => s2 === "open" ? setView({ kind, id: b.id }) : tt(s2 === "soon" ? "Скоро появится" : "Откроет преподаватель") },
-      H.createElement("span", { className: "cov" }, H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "" })),
-      H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, ""))), s2 !== "open" ? H.createElement("span", { className: "tag soon" }, s2 === "soon" ? "Скоро" : "Недоступно") : null); };
+      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp" : MaoMat_COVERS[b.id], alt: "" })),
+      H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, "")))); };
   return H.createElement("div", { className: "matbg", ref: rootRef }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
     H.createElement("div", { className: "shlbl" }, "Учебники"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("b", b))),
     H.createElement("div", { className: "shlbl" }, "Тетради"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("w", b))));
@@ -131817,7 +131817,7 @@ function MXShelfWB({ id, isS, n, nav, onBack }) {
   const mine = isS ? (wb.data || []).filter((x) => x.studentId === n.child.id) : [];
   const cur = isS ? MXWBcur(n) : null;
   const open = (L, preview) => nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWB_DATA[L.num], preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) });
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
+  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
     H.createElement("div", { className: "lessons" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
       return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
@@ -131855,7 +131855,7 @@ function MXMatAccess({ a }) {
     H.createElement("div", { className: "mxmat" }, books.map((b) => { const rb = (b.lessons || []).some((_, i) => MaoMat_READY[b.id + ":" + (i + 1)]), rw = MXWBready(b.id), ready = rb || rw;
       const rr = MaoMat_reach(r.lessons, a.id, b.id);
       return H.createElement("div", { key: b.id, className: "mxmat-r" + (ready ? "" : " soon") }, H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "" }),
-        H.createElement("span", { className: "t" }, H.createElement("b", null, "Maomao Chinese " + MaoMat_label(b).replace(/\D+/g, "")), H.createElement("small", null, !ready ? "Скоро" : has("books", b.id) || has("workbooks", b.id) ? rr ? "Пройдено уроков: " + rr : "Откроется с первой отметки урока" : "Не выдано")),
+        H.createElement("span", { className: "t" }, H.createElement("b", null, "Maomao Chinese " + MaoMat_label(b).replace(/\D+/g, "")), H.createElement("small", null, !ready ? "" : has("books", b.id) || has("workbooks", b.id) ? rr ? "Пройдено уроков: " + rr : "Откроется с первой отметки урока" : "Не выдано")),
         ready ? H.createElement("span", { className: "sw2" }, [["books", "Textbook", rb], ["workbooks", "Workbook", rw]].map(([k, t, ok]) => H.createElement("button", { key: k, className: has(k, b.id) ? "on" : "", disabled: !ok, onClick: async () => { await flip(k, b.id); force((x) => x + 1); } }, t))) : null); })));
 }
 function MXFLesson({ o }) {
@@ -132097,7 +132097,7 @@ function MXMaterials() {
   }
   return /* @__PURE__ */ H.createElement("div", { className: "matbg" }, /* @__PURE__ */ H.createElement("div", { className: "lhead" }, /* @__PURE__ */ H.createElement("h1", null, "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B")), /* @__PURE__ */ H.createElement("div", { className: "shelf" }, books.map((b) => {
     const ready = (b.lessons || []).some((_, i) => MaoMat_READY[b.id + ":" + (i + 1)]);
-    return /* @__PURE__ */ H.createElement("button", { key: b.id, className: "book" + (ready ? "" : " lock"), onClick: () => ready ? setBook(b.id) : tt("\u042D\u0442\u0430 \u043A\u043D\u0438\u0433\u0430 \u0441\u043A\u043E\u0440\u043E \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F") }, /* @__PURE__ */ H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "\u041E\u0431\u043B\u043E\u0436\u043A\u0430 " + MaoMat_label(b) }), /* @__PURE__ */ H.createElement("b", null, MaoMat_label(b)), !ready ? /* @__PURE__ */ H.createElement("span", { className: "tag soon" }, "\u0421\u043A\u043E\u0440\u043E") : null);
+    return /* @__PURE__ */ H.createElement("button", { key: b.id, className: "book" + (ready ? "" : " lock"), onClick: () => ready ? setBook(b.id) : tt("\u042D\u0442\u0430 \u043A\u043D\u0438\u0433\u0430 \u0441\u043A\u043E\u0440\u043E \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F") }, /* @__PURE__ */ H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "\u041E\u0431\u043B\u043E\u0436\u043A\u0430 " + MaoMat_label(b) }), /* @__PURE__ */ H.createElement("b", null, MaoMat_label(b)), null);
   })));
 }
 const MX_STABS = [["lessons", "\u0423\u0440\u043E\u043A\u0438"], ["chat", "\u0427\u0430\u0442"], ["hw", "\u0417\u0430\u0434\u0430\u043D\u0438\u044F"], ["notes", "\u0417\u0430\u043C\u0435\u0442\u043A\u0438"], ["words", "\u0422\u0440\u0443\u0434\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430"], ["access", "\u0414\u043E\u0441\u0442\u0443\u043F"]];
@@ -133499,7 +133499,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="a3b37cdeae";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="8a375921f0";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134001,9 +134001,9 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .wbn{width:26px;height:26px;border-radius:13px;background:#F1F1F2;color:#6B6B70;display:grid;place-items:center;font-size:12.5px;font-weight:600;flex:0 0 auto;font-family:Inter,sans-serif}.wbn.sp{visibility:hidden}
 .mxf:not(.mxm) .wbn,.mxf:not(.mxm) .wbopt,.mxf:not(.mxm) .wbchip,.mxf:not(.mxm) .wbslot,.mxf:not(.mxm) .wbspk{background:#fff}
 .wbbig{font-size:30px}.wbru{font-size:15.5px;font-weight:500}
-.wbopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.wbopts.three{grid-template-columns:1fr 1fr 1fr}.wbopts.col{grid-template-columns:1fr}
+.wbopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.wbopts.three{grid-template-columns:1fr 1fr 1fr}.wbopts.wbcol{grid-template-columns:1fr}
 .wbopt{min-height:48px;border:0;border-radius:16px;background:#F1F1F2;font:inherit;font-size:15.5px;padding:8px 12px;cursor:pointer;color:#111;transition:background .2s,opacity .2s}
-.wbopt.zh{font-size:20px}.wbopt.py{font-size:18px;letter-spacing:.01em}.wbopts.col .wbopt{text-align:left;padding:10px 16px}
+.wbopt.zh{font-size:20px}.wbopt.py{font-size:18px;letter-spacing:.01em}.wbopts.wbcol .wbopt{text-align:left;padding:10px 16px}
 .wbopt.ok{background:#CFEEDA!important;color:#14532D}.wbopts.fin .wbopt:not(.ok){opacity:.4;pointer-events:none}
 .wb .bad{animation:wbsh .45s;background:#FBD5D5!important;color:#9B1C1C!important}
 @keyframes wbsh{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
@@ -134163,7 +134163,7 @@ html .mm-layer .mm-tcard .mm-item{background:transparent!important}
 .wbwrap .wbitem+.wbitem{border-top:1px solid #EFEFF1}
 .wbwrap .wbn{width:26px;height:26px;border-radius:13px;background:#EDEDEF!important;color:#55595D}
 .wbwrap .wbopts{display:flex!important;flex-wrap:wrap;gap:8px;margin:12px 0 0 38px}
-.wbwrap .wbopts.col{flex-direction:column;align-items:stretch}
+.wbwrap .wbopts.wbcol{flex-direction:column;align-items:stretch}
 .wbwrap .wbopt{min-height:46px;border-radius:999px!important;background:#F2F2F3!important;padding:0 20px;text-align:left}
 .wbwrap .wbopt.zh{font-size:20px}.wbwrap .wbopt.py{font-size:18px}
 .wbwrap .wbopt.ok{background:#CFEEDA!important;color:#14532D!important}
@@ -134217,6 +134217,8 @@ html .mm-layer .mm-tcard .mm-item{background:transparent!important}
 .matbg .book b{font-size:12.5px!important}
 .matbg .book.wbk img{filter:saturate(.4) brightness(1.06);opacity:.85}
 .matbg .lhead{margin-bottom:0}
+.matbg .lhead+.lessons{margin-top:18px!important}
+.mmx:not(.mxm) .matbg .lhead+.lessons{padding-top:0!important}
 .matbg .shlbl{margin-top:10px}
 .mxm .matbg .shelf{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px!important;padding:8px 20px 4px!important;scrollbar-width:none}
 .mxm .matbg .shelf::-webkit-scrollbar{display:none}
@@ -134225,39 +134227,40 @@ html .mm-layer .mm-tcard .mm-item{background:transparent!important}
 .mxm .matbg .shelf .book .tag{top:14px;right:14px;font-size:11px;padding:2px 8px}
 </style>
 <style id="mm-lesson-dark">
-body .theme-dark .mm-layer{background:linear-gradient(165deg,#1C2423 0%,#1B1E20 40%,#161718 100%)!important;color:#F2F2F3}
-body .theme-dark .mm-layer .mm-lbar{background:transparent!important}
-body .theme-dark .mm-layer .mm-back,body .theme-dark .mm-layer .mm-lpills{background:#2A2A2D!important;color:#F2F2F3!important;box-shadow:none!important}
-body .theme-dark .mm-layer .mm-lbar .text-\[15px\],body .theme-dark .mm-layer .mm-lbar .font-semibold{background:transparent!important;box-shadow:none!important;color:#F2F2F3!important}
+html:not(.zz) body .theme-dark .mm-layer{background:linear-gradient(165deg,#1C2423 0%,#1B1E20 40%,#161718 100%)!important;color:#F2F2F3}
+html:not(.zz) body .theme-dark .mm-layer .mm-lbar{background:transparent!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-back,html:not(.zz) body .theme-dark .mm-layer .mm-lpills{background:#2A2A2D!important;color:#F2F2F3!important;box-shadow:none!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-lbar .text-\[15px\],html:not(.zz) body .theme-dark .mm-layer .mm-lbar .font-semibold{background:transparent!important;box-shadow:none!important;color:#F2F2F3!important}
 
-body .theme-dark .mm-layer .mm-lpill{color:#A1A1A6!important}body .theme-dark .mm-layer .mm-lpill.on{background:#F2F2F3!important;color:#111!important}
-body .theme-dark .mm-layer .mm-wtile,body .theme-dark .mm-layer .mm-wt{background:#2A2A2D!important;color:#F2F2F3!important;box-shadow:none!important;border-color:transparent!important}
-body .theme-dark .mm-layer .mm-wt.on{box-shadow:inset 0 0 0 1.5px #F2F2F3!important}
-body .theme-dark .mm-layer .mm-gblock,body .theme-dark .mm-layer .mm-tbox,body .theme-dark .mm-layer .mm-tcard{background:#2A2A2D!important;box-shadow:none!important}
-body .theme-dark .mm-layer .mm-gblock .mm-ex,body .theme-dark .mm-layer .mm-gblock .h-\[36px\].bg-white{background:#333336!important;border-color:transparent!important}
-body .theme-dark .mm-layer .bg-white:not(.mm-layer){background-color:#3A3A3D!important}
-body .theme-dark .mm-layer .bg-\[\#F5F5F5\]:not(.mm-tcard):not(.mm-tbox),body .theme-dark .mm-layer .bg-\[\#F2F2F2\]{background-color:#3A3A3D!important}
-body .theme-dark .mm-layer .mm-tcard .mm-opt,body .theme-dark .mm-layer .mm-tcard .mm-field,body .theme-dark .mm-layer .mm-tcard .mm-slot,body .theme-dark .mm-layer .mm-player,body .theme-dark .mm-layer .mm-item .font-zh.rounded-full{background:#3A3A3D!important;color:#F2F2F3!important;border-color:transparent!important}
-body .theme-dark .mm-layer .mm-tcard .mm-opt:hover{background:#444448!important}
-body .theme-dark .mm-layer .mm-tline:hover,body .theme-dark .mm-layer .mm-tline.bg-white{background:#333336!important}
-body .theme-dark .mm-layer [class*="text-black\/"]{color:rgba(242,242,243,.55)!important}
-body .theme-dark .mm-layer .text-black{color:#F2F2F3!important}
-body .theme-dark .mm-layer [class*="border-black"]{border-color:rgba(255,255,255,.16)!important}
-body .theme-dark .mm-layer .mm-num:not(.mm-num-sm){background:#F2F2F3!important;color:#111!important}
-body .theme-dark .mm-layer .mm-num-sm{background:#3A3A3D!important;color:#C7C7CC!important}
-body .theme-dark .mm-layer .mm-player-btn{background:#F2F2F3!important;color:#111!important}body .theme-dark .mm-layer .mm-player-btn svg{fill:#111;color:#111}
-body .theme-dark .mm-layer .mm-player-track{background:#4A4A4E!important}body .theme-dark .mm-layer .mm-player-fill{background:#F2F2F3!important}
-body .theme-dark .mm-layer .mm-plq .mm-num{background:#fff!important;color:#235A53!important}
-body .theme-dark .mm-layer .mm-sect h2,body .theme-dark .mm-layer h2{color:#F2F2F3}
-body .theme-dark .mm-layer input,body .theme-dark .mm-layer textarea{color:#F2F2F3;background:transparent}
-body .theme-dark .mm-layer .mm-lrail-t{background:rgba(255,255,255,.1)}body .theme-dark .mm-layer .mm-lrail-b{background:rgba(255,255,255,.42)}
+html:not(.zz) body .theme-dark .mm-layer .mm-lpill{color:#A1A1A6!important}html:not(.zz) body .theme-dark .mm-layer .mm-lpill.on{background:#F2F2F3!important;color:#111!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-wtile,html:not(.zz) body .theme-dark .mm-layer .mm-wt{background:#2A2A2D!important;color:#F2F2F3!important;box-shadow:none!important;border-color:transparent!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-wt.on{box-shadow:inset 0 0 0 1.5px #F2F2F3!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-gblock,html:not(.zz) body .theme-dark .mm-layer .mm-tbox,html:not(.zz) body .theme-dark .mm-layer .mm-tcard{background:#2A2A2D!important;box-shadow:none!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-gblock .mm-ex,html:not(.zz) body .theme-dark .mm-layer .mm-gblock .h-\[36px\].bg-white{background:#333336!important;border-color:transparent!important}
+html:not(.zz) body .theme-dark .mm-layer .bg-white:not(.mm-layer){background-color:#3A3A3D!important}
+html:not(.zz) body .theme-dark .mm-layer .bg-\[\#F5F5F5\]:not(.mm-tcard):not(.mm-tbox),html:not(.zz) body .theme-dark .mm-layer .bg-\[\#F2F2F2\]{background-color:#3A3A3D!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-opt,html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-field,html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-slot,html:not(.zz) body .theme-dark .mm-layer .mm-player,html:not(.zz) body .theme-dark .mm-layer .mm-item .font-zh.rounded-full{background:#3A3A3D!important;color:#F2F2F3!important;border-color:transparent!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-tcard .mm-opt:hover{background:#444448!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-tline:hover,html:not(.zz) body .theme-dark .mm-layer .mm-tline.bg-white{background:#333336!important}
+html:not(.zz) body .theme-dark .mm-layer [class*="text-black\/"]{color:rgba(242,242,243,.55)!important}
+html:not(.zz) body .theme-dark .mm-layer .text-black{color:#F2F2F3!important}
+html:not(.zz) body .theme-dark .mm-layer [class*="border-black"]{border-color:rgba(255,255,255,.16)!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-num:not(.mm-num-sm){background:#F2F2F3!important;color:#111!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-num-sm{background:#3A3A3D!important;color:#C7C7CC!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-player-btn{background:#F2F2F3!important;color:#111!important}html:not(.zz) body .theme-dark .mm-layer .mm-player-btn svg{fill:#111;color:#111}
+html:not(.zz) body .theme-dark .mm-layer .mm-player-track{background:#4A4A4E!important}html:not(.zz) body .theme-dark .mm-layer .mm-player-fill{background:#F2F2F3!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-plq .mm-num{background:#fff!important;color:#235A53!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-sect h2,html:not(.zz) body .theme-dark .mm-layer h2{color:#F2F2F3}
+html:not(.zz) body .theme-dark .mm-layer input,html:not(.zz) body .theme-dark .mm-layer textarea{color:#F2F2F3;background:transparent}
+html:not(.zz) body .theme-dark .mm-layer .mm-lrail-t{background:rgba(255,255,255,.1)}html:not(.zz) body .theme-dark .mm-layer .mm-lrail-b{background:rgba(255,255,255,.42)}
 .wbwrap .wbmic{background:#E4DCFD!important;color:#111!important}
 .wbwrap .wbmic.on{background:#FBD5D5!important;color:#9B1C1C!important;animation:none}
 .theme-dark .wbwrap .wbmic{background:#E4DCFD!important;color:#111!important}
-.matbg .book:not(.wbk) img{filter:saturate(1.15) contrast(1.03)}
-.matbg .book.wbk img{filter:none!important;opacity:.55!important}
+.matbg .book img{filter:none!important}
+.matbg .book.lock img{opacity:.45!important}
+.matbg .book.lock b{opacity:.55}
 .matbg .book .cov{background:#fff;border-radius:14px;display:block}
-.matbg .book.lock.wbk img{opacity:.35!important}
+
 </style><style id="mm-bar2">
 .mm-layer .mm-lpills-m{display:none!important}
 html .mm-layer .mm-lbar2{position:relative!important;transform:none!important;opacity:1!important;background:transparent!important;box-shadow:none!important}
@@ -134270,6 +134273,19 @@ html .mm-layer .mm-lbar2 .font-semibold{display:block!important;height:auto!impo
 @media (hover:hover) and (pointer:fine){html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn:hover{background:#111!important;color:#fff!important;padding:0 18px 0 14px!important}html:not(.zz) .mm-layer .mm-showbtn:hover .mm-showlbl{max-width:120px;margin-left:8px}
 html:not(.zz) body .theme-dark .mm-layer .mm-lbar2 .mm-showbtn:hover{background:#F2F2F3!important;color:#111!important}}
 html:not(.zz) body .mm-layer .mm-lbar2 .font-semibold{background:transparent!important}
+</style><style id="mm-lesson-dark2">
+html:not(.zz) body .theme-dark .mm-layer .text-black\/80,html:not(.zz) body .theme-dark .mm-layer .text-black\/75,html:not(.zz) body .theme-dark .mm-layer .text-black\/70{color:rgba(242,242,243,.88)!important}
+html:not(.zz) body .theme-dark .mm-layer .text-black\/60,html:not(.zz) body .theme-dark .mm-layer .text-black\/55{color:rgba(242,242,243,.6)!important}
+html:not(.zz) body .theme-dark .mm-layer .text-black\/50,html:not(.zz) body .theme-dark .mm-layer .text-black\/45,html:not(.zz) body .theme-dark .mm-layer .text-black\/40,html:not(.zz) body .theme-dark .mm-layer .text-black\/35,html:not(.zz) body .theme-dark .mm-layer .text-black\/30{color:rgba(242,242,243,.45)!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-pm-card,html:not(.zz) body .theme-dark .mm-layer .font-zh.rounded-full,html:not(.zz) body .theme-dark .mm-layer .mm-bub,html:not(.zz) body .theme-dark .mm-layer .mm-typing,html:not(.zz) body .theme-dark .mm-layer .mm-chat-ava{background:#3A3A3D!important;color:#F2F2F3!important;border-color:transparent!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-pm-card.on,html:not(.zz) body .theme-dark .mm-layer .mm-pm-card[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px #F2F2F3!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-bub-me,html:not(.zz) body .theme-dark .mm-layer .mm-typing-me{background:#1F4D33!important;color:#E6F6EC!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-chat-more{background:#2A2A2D!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-pm-l,html:not(.zz) body .theme-dark .mm-layer .mm-chat-st,html:not(.zz) body .theme-dark .mm-layer .mm-bub-who{color:rgba(242,242,243,.45)!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-player-time{color:rgba(242,242,243,.6)!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-blank,html:not(.zz) body .theme-dark .mm-layer .mm-answer{border-color:rgba(242,242,243,.4)!important;color:#F2F2F3!important}
+html:not(.zz) body .theme-dark .mm-layer input::placeholder,html:not(.zz) body .theme-dark .mm-layer textarea::placeholder{color:rgba(242,242,243,.35)!important}
+html:not(.zz) body .theme-dark .mm-layer .mm-num:not(.mm-num-sm):not(.mm-plq .mm-num){background:#F2F2F3!important;color:#111!important}
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
