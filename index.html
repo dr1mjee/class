@@ -131797,7 +131797,7 @@ function MXShelf({ student }) {
   if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
   const tile = (kind, b) => { const s2 = st(kind, b), num = MaoMat_label(b).replace(/\D+/g, "");
     return H.createElement("button", { key: kind + b.id, className: "book" + (s2 === "open" ? "" : " lock") + (kind === "w" ? " wbk" : ""), onClick: () => s2 === "open" ? setView({ kind, id: b.id }) : tt(s2 === "soon" ? "Скоро появится" : "Откроет преподаватель") },
-      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp" : MaoMat_COVERS[b.id], alt: "" })),
+      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=2" : MaoMat_COVERS[b.id], alt: "" })),
       H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, "")))); };
   return H.createElement("div", { className: "matbg", ref: rootRef }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
     H.createElement("div", { className: "shlbl" }, "Учебники"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("b", b))),
@@ -131817,7 +131817,7 @@ function MXShelfWB({ id, isS, n, nav, onBack }) {
   const mine = isS ? (wb.data || []).filter((x) => x.studentId === n.child.id) : [];
   const cur = isS ? MXWBcur(n) : null;
   const open = (L, preview) => nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWB_DATA[L.num], preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) });
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
+  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=2", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
     H.createElement("div", { className: "lessons" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
       return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
@@ -133499,7 +133499,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="8a375921f0";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1a9c5e1c8e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134286,6 +134286,29 @@ html:not(.zz) body .theme-dark .mm-layer .mm-player-time{color:rgba(242,242,243,
 html:not(.zz) body .theme-dark .mm-layer .mm-blank,html:not(.zz) body .theme-dark .mm-layer .mm-answer{border-color:rgba(242,242,243,.4)!important;color:#F2F2F3!important}
 html:not(.zz) body .theme-dark .mm-layer input::placeholder,html:not(.zz) body .theme-dark .mm-layer textarea::placeholder{color:rgba(242,242,243,.35)!important}
 html:not(.zz) body .theme-dark .mm-layer .mm-num:not(.mm-num-sm):not(.mm-plq .mm-num){background:#F2F2F3!important;color:#111!important}
+</style><style id="mxwb5-css">
+.wbplayer .bar{display:block!important;justify-content:initial!important}
+.wbplayer .bar i{margin:0!important}
+@media (min-width:900px){
+.mxf:not(.mxm) .wbwrap .wb,.mmx:not(.mxm) .wbwrap .wb{max-width:1200px;padding:22px 36px 60px!important}
+.mxf:not(.mxm) .wbwrap .wbtask{padding:24px 28px 12px;border-radius:28px;margin-top:18px}
+.mxf:not(.mxm) .wbwrap .wbth b{font-size:20px}
+.mxf:not(.mxm) .wbwrap .wbth .tn{width:36px;height:36px;border-radius:18px;font-size:16px}
+.mxf:not(.mxm) .wbwrap .wbzq{font-size:25px}
+.mxf:not(.mxm) .wbwrap .wbopt{min-height:54px;padding:0 24px}
+.mxf:not(.mxm) .wbwrap .wbopt.zh{font-size:23px}
+.mxf:not(.mxm) .wbwrap .wbopt.py{font-size:21px}
+.mxf:not(.mxm) .wbwrap .wbchip{height:52px;min-width:64px;font-size:23px;padding:0 22px}
+.mxf:not(.mxm) .wbwrap .wbn{width:30px;height:30px;border-radius:15px;font-size:14px}
+.mxf:not(.mxm) .wbwrap .wbplayer .pp{width:46px;height:46px;border-radius:23px}
+.mxf:not(.mxm) .wbwrap .wbplayer small{font-size:14px}
+.mxf:not(.mxm) .wbwrap .wbspk{width:46px;height:46px;border-radius:23px}
+.mxf:not(.mxm) .wbwrap .wbmic,.mxf:not(.mxm) .wbwrap .wbscore{height:50px}
+.mxf:not(.mxm) .wbwrap .wbitem{font-size:18px}
+.mxf:not(.mxm) .wbwrap .wbru{font-size:17.5px}
+.mxf:not(.mxm) .wbwrap .dl .who{font-size:14px}
+.mxf:not(.mxm) .wbwrap .wbslot{height:48px;min-width:64px}
+}
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
