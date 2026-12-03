@@ -127397,7 +127397,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
   const [show, setShow] = H.useState(!1);
   const [ink, setInk] = H.useState(!1);
   const dark = LA() === "dark";
-  const gamesOk = H.useMemo(() => MaoMat_hasGames(L), [L]);
+  const gamesOk = false;
   H.useEffect(() => ((MaoMat_wordOpener = setWord), () => { MaoMat_wordOpener === setWord && (MaoMat_wordOpener = null); }), []);
   const secRef = H.useRef(sec);
   secRef.current = sec;
@@ -127488,23 +127488,12 @@ function MaoMat_LessonScreen({ lesson: L }) {
         c.jsxs("div", {
           className: "mm-layer fixed inset-0 z-50 bg-white flex flex-col animate-backdrop-fade",
           children: [
-            canHover &&
-              c.jsx(MaoMat_LDock, {
-                onBack: nav.pop,
-                onGames: null /* «Игры» убраны из панели до переработки */,
-                onShow: L.mm ? () => (MaoMat_stop(), setInk(!1), setShow(!0)) : null,
-                ink,
-                setInk,
-              }),
+
             canHover && c.jsx(MaoMat_LRail, { box }),
             canHover && ink && c.jsx(MaoMat_Ink, { box, dark }),
-            !canHover && c.jsx("div", {
-              onMouseEnter: showBar,
-              onMouseLeave: hideBar,
-              onFocus: showBar,
-              onBlur: hideBar,
-              className: canHover ? "bg-white mm-lbar" : "shrink-0 mm-lbar",
-              style: canHover
+            c.jsx("div", {
+              className: "shrink-0 mm-lbar mm-lbar2",
+              style: false
                 ? {
                     position: "absolute",
                     top: 0,
@@ -127519,7 +127508,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
               children: c.jsx("div", {
               className: "w-full max-w-[1040px] mx-auto px-5 lg:px-10 pt-5 pb-3",
               style: wide ? { zoom: MaoMat_zoom() } : void 0,
-              children: !wide ? c.jsxs(c.Fragment, { children: [
+              children: true ? c.jsxs(c.Fragment, { children: [
                 c.jsxs("div", {
                   className: "flex items-center gap-3",
                   children: [
@@ -127529,7 +127518,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
                       c.jsx("div", { className: "text-[13px] text-black/50 leading-tight mt-0.5 truncate", children: L.titleRu || L.title }),
                     ] }),
                     gamesOk && c.jsx("button", { type: "button", onClick: () => (MaoMat_stop(), setGames(!0)), "aria-label": "Игры", className: "mm-back shrink-0", children: c.jsx(MaoMat_GIcon, { id: "btn", size: 20 }) }),
-                    L.mm && c.jsx("button", { type: "button", onClick: () => (MaoMat_stop(), setShow(!0)), "aria-label": "Показ урока", className: "mm-back shrink-0", children: c.jsx(MaoMat_IconShow, { size: 20 }) }),
+                    L.mm && c.jsxs("button", { type: "button", onClick: () => (MaoMat_stop(), setShow(!0)), "aria-label": "Показ урока", className: "mm-back mm-showbtn shrink-0", children: [c.jsx(MaoMat_IconShow, { size: 20 }), c.jsx("span", { className: "mm-showlbl", children: "Показ урока" })] }),
                   ],
                 }),
                 c.jsx("div", { className: "mt-3 mm-lpills-m", children: pills }),
@@ -127575,7 +127564,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
               onScroll,
               className: "flex-1 min-h-0 overflow-y-auto no-scrollbar",
               children: c.jsxs("div", {
-                className: Te("w-full max-w-[1040px] mx-auto px-5 lg:px-10 pb-16", canHover && "pt-8"),
+                className: Te("w-full max-w-[1040px] mx-auto px-5 lg:px-10 pb-16", canHover && "pt-4"),
                 style: wide ? { zoom: MaoMat_zoom() } : void 0,
                 children: [
                   has.words && c.jsxs("section", {
@@ -133499,7 +133488,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="ce16d6315d";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="a15a11492e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134225,7 +134214,7 @@ body .theme-dark .mm-layer{background:linear-gradient(165deg,#1C2423 0%,#1B1E20 
 body .theme-dark .mm-layer .mm-lbar{background:transparent!important}
 body .theme-dark .mm-layer .mm-back,body .theme-dark .mm-layer .mm-lpills{background:#2A2A2D!important;color:#F2F2F3!important;box-shadow:none!important}
 body .theme-dark .mm-layer .mm-lbar .text-\[15px\],body .theme-dark .mm-layer .mm-lbar .font-semibold{background:transparent!important;box-shadow:none!important;color:#F2F2F3!important}
-@media (hover:hover) and (pointer:fine){body .theme-dark .mm-layer .mm-lbar .text-\[15px\],body .theme-dark .mm-layer .mm-lbar .font-semibold{background:#2A2A2D!important}}
+
 body .theme-dark .mm-layer .mm-lpill{color:#A1A1A6!important}body .theme-dark .mm-layer .mm-lpill.on{background:#F2F2F3!important;color:#111!important}
 body .theme-dark .mm-layer .mm-wtile,body .theme-dark .mm-layer .mm-wt{background:#2A2A2D!important;color:#F2F2F3!important;box-shadow:none!important;border-color:transparent!important}
 body .theme-dark .mm-layer .mm-wt.on{box-shadow:inset 0 0 0 1.5px #F2F2F3!important}
@@ -134254,6 +134243,18 @@ body .theme-dark .mm-layer .mm-lrail-t{background:rgba(255,255,255,.1)}body .the
 .matbg .book.wbk img{filter:none!important;opacity:.55!important}
 .matbg .book .cov{background:#fff;border-radius:14px;display:block}
 .matbg .book.lock.wbk img{opacity:.35!important}
+</style><style id="mm-bar2">
+.mm-layer .mm-lpills-m{display:none!important}
+html .mm-layer .mm-lbar2{position:relative!important;transform:none!important;opacity:1!important;background:transparent!important;box-shadow:none!important}
+html:not(.zz) .mm-layer:not(.mm-g):not(.mm-show)>.mm-lbar2~.overflow-y-auto>div{padding-top:4px!important}
+html:not(.zz) .mm-layer .mm-lbar2~.overflow-y-auto>div>section:first-child>.mm-sect{padding-top:12px!important}
+html .mm-layer .mm-lbar2 .font-semibold{display:block!important;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-size:17px!important;font-weight:700!important;line-height:1.2!important}
+.mm-layer .mm-lbar2 .text-\[13px\]{font-size:13px!important;margin-top:2px!important}
+.mm-layer .mm-showbtn{width:auto!important;min-width:44px;padding:0 12px!important;gap:0;display:inline-flex!important;align-items:center;justify-content:center;transition:background .2s,padding .25s}
+.mm-layer .mm-showlbl{max-width:0;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600;transition:max-width .3s ease,margin .3s ease;margin-left:0}
+@media (hover:hover) and (pointer:fine){html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn:hover{background:#111!important;color:#fff!important;padding:0 18px 0 14px!important}html:not(.zz) .mm-layer .mm-showbtn:hover .mm-showlbl{max-width:120px;margin-left:8px}
+html:not(.zz) body .theme-dark .mm-layer .mm-lbar2 .mm-showbtn:hover{background:#F2F2F3!important;color:#111!important}}
+html:not(.zz) body .mm-layer .mm-lbar2 .font-semibold{background:transparent!important}
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F2F2F2}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(0,0,0,.55)}.mm-tsg.on{background:#fff;color:#111;font-weight:600}</style>
 <body>
