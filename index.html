@@ -131643,7 +131643,7 @@ function MXFLesson({ o }) {
     H.createElement("div", { className: "mxfl-h" }, H.createElement("button", { className: "mxfl-bk", "aria-label": "Назад", onClick: () => nav.pop() }, "‹"), H.createElement("span", null, H.createElement("b", null, "Урок"), H.createElement("small", null, MX.WDL[MX.wd(o.date)], ", ", MX.dl(o.date)))),
     H.createElement("section", { className: "mxfl-hero st-" + s }, H.createElement("span", { className: "t" }, SL[s] || ""), H.createElement("b", null, o.time, "–", zi(o.time, o.duration || 45)), H.createElement("span", { className: "m" }, l.topic ? l.topic + " · " : "", tname),
       up && url ? H.createElement("a", { className: "mxfl-go", href: url, target: "_blank", rel: "noopener" }, "Войти в урок") : null),
-    H.createElement("section", { className: "mxfl-card" },
+    H.createElement("section", { className: "mxfl-card mxfl-info" },
       H.createElement("div", { className: "r" }, H.createElement("span", null, "Длительность"), H.createElement("b", null, (o.duration || 45) + " мин")),
       price ? H.createElement("div", { className: "r" }, H.createElement("span", null, "Стоимость"), H.createElement("b", null, MX.rub(price))) : null,
       H.createElement("div", { className: "r" }, H.createElement("span", null, "Оплата"), H.createElement("b", { className: pw ? "wait" : l.paid ? "ok" : "" }, pay))),
@@ -133270,7 +133270,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="1c7308229e";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="6ba243b89a";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -133720,7 +133720,11 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .mxf .mxf-chat .rounded-full.bg-black{display:none}
 </style><style id="mxfl-css">
 .mxfl{display:flex;flex-direction:column;gap:10px;padding:10px 20px 120px;max-width:720px;color:#111}
-.mxf:not(.mxm) .mxfl{padding:28px 40px 60px}
+.mxf:not(.mxm) .mxfl{max-width:none;padding:22px 14px 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.mxf:not(.mxm) .mxfl>*:not(.mxfl-hero):not(.mxfl-info){grid-column:1/-1}
+.mxf:not(.mxm) .mxfl-hero{padding:26px 28px}.mxf:not(.mxm) .mxfl-hero b{font-size:40px}.mxf:not(.mxm) .mxfl-go{align-self:flex-start;padding:0 32px;margin-top:auto}
+.mxf:not(.mxm) .mxfl-hero .m{margin-bottom:20px}
+.mxf:not(.mxm) .mxfl-info{justify-content:center}
 .mxfl-h{display:flex;align-items:center;gap:12px;min-height:52px}
 .mxfl-h span{display:flex;flex-direction:column}.mxfl-h b{font-size:22px;font-weight:700;letter-spacing:-.02em}.mxfl-h small{font-size:13.5px;color:#6B6B70}
 .mxfl-bk{width:42px;height:42px;border-radius:21px;border:0;background:#fff;font-size:22px;display:grid;place-items:center;color:#111;flex:0 0 auto;cursor:pointer}
