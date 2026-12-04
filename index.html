@@ -127628,6 +127628,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
                 className: Te("w-full max-w-[1040px] mx-auto px-5 lg:px-10 pb-16", canHover && "pt-4"),
                 style: wide ? { zoom: MaoMat_zoom() } : void 0,
                 children: [
+                  c.jsxs("div", { className: "mm-ltitle", children: [c.jsx("span", { children: L.num ? "Урок " + L.num : "Повторение" }), c.jsx("b", { children: L.titleRu || L.title })] }),
                   has.words && c.jsxs("section", {
                     "data-sec": "words",
                     children: [
@@ -131799,7 +131800,8 @@ function MXWBSpeakItem({ j, text, best, onScore }) {
 function MXWBspkIc() { return H.createElement("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" }, H.createElement("path", { d: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" }), H.createElement("path", { d: "M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" })); }
 function MXWBScroll({ children }) {
   const box = H.useRef(null);
-  return H.createElement("div", { className: "wbwrap" }, H.createElement("div", { ref: box, className: "wbscroll" }, children), H.createElement(MaoMat_LRail, { box }));
+  /* тетрадь открывается как урок учебника: на весь экран поверх меню, фон с градиентом */
+  return Dc.createPortal(H.createElement("div", { className: "mm-layer mxwb-full fixed inset-0 z-50 bg-white flex flex-col animate-backdrop-fade" }, H.createElement("div", { className: "wbwrap" }, H.createElement("div", { ref: box, className: "wbscroll" }, children), H.createElement(MaoMat_LRail, { box }))), document.body);
 }
 function MXWBLesson(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBLessonIn, p)); }
 function MXWBDetail(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBDetailIn, p)); }
@@ -131875,14 +131877,22 @@ function MXShelf({ student }) {
     const fit = () => {
       if (root.closest(".mxm")) return;
       const v = root.closest(".view") || root.parentElement, sh = [...root.querySelectorAll(".shelf")];
-      sh.forEach((e) => { e.style.maxWidth = ""; e.querySelectorAll(".cov img").forEach((im) => { im.style.height = ""; im.style.objectFit = ""; im.style.objectPosition = ""; }); });
-      { const over0 = v.scrollHeight - v.clientHeight; const im0 = root.querySelector(".shelf .cov img");
-        if (over0 > 0 && im0) { const h0 = im0.getBoundingClientRect().height, rows = sh.length || 1, nh = Math.max(h0 * 0.86, h0 - over0 / rows - 1);
-          root.querySelectorAll(".shelf .cov img").forEach((im) => { im.style.height = nh + "px"; im.style.objectFit = "cover"; im.style.objectPosition = "top"; }); } }
-      for (let i = 0; i < 10; i++) { const over = v.scrollHeight - v.clientHeight; if (over <= 0) break; const w = sh[0].getBoundingClientRect().width; const nw = Math.max(680, w - over * 6 / 2.6 - 6); sh.forEach((e) => { e.style.maxWidth = nw + "px"; }); if (nw <= 680) break; }
+      if (!sh.length) return;
+      sh.forEach((e) => { e.style.maxWidth = ""; e.style.removeProperty("grid-template-columns"); e.style.removeProperty("justify-content"); });
+      let nw = 0;
+      for (let i = 0; i < 10; i++) { const over = v.scrollHeight - v.clientHeight; if (over <= 0) break; const w = sh[0].getBoundingClientRect().width; nw = Math.max(680, w - over * 6 / 2.6 - 6); sh.forEach((e) => { e.style.maxWidth = nw + "px"; }); if (nw <= 680) break; }
+      if (nw) {
+        /* карточки остаются того размера, при котором всё помещается без прокрутки, а ряд растягивается на всю ширину */
+        const cs = getComputedStyle(sh[0]), cols = cs.gridTemplateColumns.split(" ").length, gap = parseFloat(cs.columnGap) || 0;
+        const cw = (sh[0].getBoundingClientRect().width - gap * (cols - 1)) / cols;
+        sh.forEach((e) => { e.style.maxWidth = ""; e.style.setProperty("grid-template-columns", "repeat(" + cols + ", " + cw + "px)", "important"); e.style.setProperty("justify-content", "space-between", "important"); });
+      }
     };
-    fit(); const t = setTimeout(fit, 300); window.addEventListener("resize", fit);
-    return () => { clearTimeout(t); window.removeEventListener("resize", fit); };
+    fit(); const t = setTimeout(fit, 300);
+    let raf = 0; const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }) : null;
+    ro && ro.observe(root.closest(".view") || root);
+    window.addEventListener("resize", fit);
+    return () => { clearTimeout(t); cancelAnimationFrame(raf); ro && ro.disconnect(); window.removeEventListener("resize", fit); };
   });
   if (view && view.kind === "b") return H.createElement(MXShelfBook, { tb: books.find((b) => b.id === view.id), isS, n, nav, onBack: () => setView(null) });
   if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
@@ -131899,7 +131909,7 @@ function MXShelfBook({ tb, isS, n, nav, onBack }) {
   let k = 0; const nums = (tb.lessons || []).map((l) => /^Повторение/.test(l[1] || "") ? 0 : ++k);
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[tb.id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("b", tb))),
     H.createElement("div", { className: "lessons" }, nums.map((num, i) => { const l = tb.lessons[i], L = MaoMat_READY[tb.id + ":" + (i + 1)], rev = !num || u && u.review && u.review(i + 1), ok = !!L && i + 1 <= reach;
-      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut"), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev && !/^Повт/.test(l[1] || "") ? "Повторение · " : "", l[1] || l[0], H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
+      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut") + (rev ? " rvc" : ""), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev && !/^Повт/.test(l[1] || "") ? "Повторение · " : "", l[1] || l[0], H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
 }
 function MXShelfWB({ id, isS, n, nav, onBack }) {
   const tb = MaoMat_tb(id), Ls = MXWBlessons(id);
@@ -131909,7 +131919,7 @@ function MXShelfWB({ id, isS, n, nav, onBack }) {
   const cur = isS ? MXWBcur(n) : null;
   const open = (L, preview) => nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWBd(L), preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) });
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=3", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
-    H.createElement("div", { className: "lessons" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
+    H.createElement("div", { className: "lessons wbls" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
       return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
 function MXWBTeacher({ r, id }) {
@@ -133592,7 +133602,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="6f5d2efa7f";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="e470cb2818";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134069,6 +134079,36 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .mxf .mxf-chattab [class*="overflow-y-auto"]>:first-child{margin-top:auto}
 .mxm .mxf-chattab{padding-bottom:calc(max(10px,env(safe-area-inset-bottom) - 6px) + 74px)!important}
 .mxm .mxf-chattab .mm-im{padding-bottom:4px!important}
+
+/* список уроков: 5 уроков раздела + повторение всегда в правом столбце; сетка не меняется при сворачивании меню */
+.mmx:not(.mxm) .matbg .lessons{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-flow:row}
+.mmx:not(.mxm) .matbg .lessons .les.rvc{grid-column:6}
+.mmx:not(.mxm) .matbg .lessons.wbls{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.mmx:not(.mxm) .matbg .lessons .les{padding:14px calc(14px + 2.3vw) 14px 14px!important;min-height:92px;font-size:clamp(12.5px,1vw,16px)!important;line-height:1.3;hyphens:manual;overflow-wrap:normal;word-break:normal;text-align:left}
+.mmx:not(.mxm) .matbg .lessons .les .nb{font-size:clamp(26px,2.4vw,44px)!important;right:10px!important}
+.mmx:not(.mxm) .matbg .lessons .les.rvc{background:rgba(255,255,255,.55)}
+.mxm .matbg .lessons .les.rvc{margin-bottom:10px}
+
+/* урок: без верхней панели — слева только «назад» и «показ урока», название урока в начале страницы */
+.mm-layer .mm-lbar2{opacity:1!important;visibility:visible!important;transform:none!important;box-shadow:none!important;background:transparent!important;pointer-events:none;inset:0 auto auto 0!important;right:auto!important;position:absolute!important;z-index:6!important}
+.mm-layer .mm-lbar2,.mm-layer .mm-lbar2>div,.mm-layer .mm-lbar2::before,.mm-layer .mm-lbar2::after{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+.mm-layer .mm-lbar2>div{zoom:1!important;max-width:none!important;margin:0!important;padding:18px 0 0 18px!important;width:auto!important}
+.mm-layer .mm-lbar2>div>.flex{flex-direction:column;align-items:center;gap:10px!important}
+.mm-layer .mm-lbar2 .flex-1,.mm-layer .mm-lbar2 .mm-lpills-m,.mm-layer .mm-lbar2 .mm-showlbl,.mm-layer .mm-lbar-hot{display:none!important}
+.mm-layer .mm-lbar2 button{pointer-events:auto;width:44px;height:44px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:#fff!important;box-shadow:0 6px 18px -10px rgba(0,0,0,.3)}
+.theme-dark .mm-layer .mm-lbar2 button{background:#2A2A2D!important;color:#F2F2F3}
+.mm-ltitle{display:flex;flex-direction:column;gap:4px;padding:26px 0 6px}
+.mm-ltitle span{font-size:14px;font-weight:600;color:var(--mute,#6B6B70);letter-spacing:.02em}
+.mm-ltitle b{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.theme-dark .mm-ltitle b{color:#F2F2F3}
+@media (min-width:1024px){.mm-layer:not(.mm-show)>.flex-1.overflow-y-auto{padding-left:72px}}
+@media (min-width:1024px){.mxwb-full .wbwrap .wb{zoom:var(--mmz,1.3);max-width:1040px;padding:14px 28px 56px!important}}
+.mxwb-full .wbwrap{position:relative!important;inset:auto!important;flex:1 1 auto;min-height:0;height:100%!important;background:none!important;border-radius:0!important}
+html:not(.zz) body .mm-layer .mm-lbar.mm-lbar2.mm-lbar2,html:not(.zz) body .theme-dark .mm-layer .mm-lbar.mm-lbar2.mm-lbar2{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:absolute!important;top:0!important;left:0!important;right:auto!important}
+html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn:hover,html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn{padding:0!important}
+html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn:hover{background:#111!important;color:#fff!important}
+
+@media (max-width:1023px){.mm-layer .mm-lbar2>div>.flex{flex-direction:row}.mm-ltitle{padding-top:72px}.mm-ltitle b{font-size:24px}}
 </style><style id="mxfl-css">
 .mxfl{display:flex;flex-direction:column;gap:10px;padding:10px 20px 120px;max-width:720px;color:#111}
 .mxf:not(.mxm) .mxfl{max-width:none;padding:22px 14px 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:stretch}
