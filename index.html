@@ -131925,8 +131925,8 @@ function MXShelf({ student }) {
       H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=5" : MaoMat_COVERS[b.id], alt: "" })),
       H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, "")))); };
   return H.createElement("div", { className: "matbg", ref: rootRef }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
-    MaoMat_isWide()
-      /* ПК: по уровням — в каждом ряду две книги, у каждой учебник и тетрадь рядом */
+    true
+      /* по уровням (ПК и телефон): учебник и тетрадь рядом */
       ? H.createElement("div", { className: "lvls" }, [["Начальный уровень", 0], ["Средний уровень", 2], ["Продвинутый уровень", 4]].map(([t, k]) => H.createElement("section", { key: t, className: "lvl" }, H.createElement("div", { className: "shlbl" }, t),
           H.createElement("div", { className: "lvrow" }, books.slice(k, k + 2).map((b) => H.createElement("div", { key: b.id, className: "pair" }, tile("b", b), tile("w", b)))))))
       : [H.createElement("div", { key: "l1", className: "shlbl" }, "Учебники"), H.createElement("div", { key: "s1", className: "shelf" }, books.map((b) => tile("b", b))),
@@ -133633,7 +133633,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="c753de1674";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="2a5da1d835";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134666,6 +134666,13 @@ html:not(.zz) body .mmx:not(.mxm) .matbg:has(.shelf) .shelf,html:not(.zz) body .
 .mmx:not(.mxm) .matbg .lvrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .mmx:not(.mxm) .matbg .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mmx:not(.mxm) .matbg .pair .book{min-width:0}
+/* телефон: уровни — по паре «учебник + тетрадь» в строке */
+.mxm .matbg .lvls{display:flex;flex-direction:column;gap:22px;padding:8px 20px 24px}
+.mxm .matbg .lvl .shlbl{margin:0 0 10px;padding:0!important}
+.mxm .matbg .lvrow{display:flex;flex-direction:column;gap:12px}
+.mxm .matbg .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mxm .matbg .pair .book{width:auto!important;min-width:0!important;flex:none!important}
+.mxm .matbg .pair .book img{aspect-ratio:210/297!important}
 </style>
 <style id="mm-newstyle-dark">
 /* тёмная тема урока, тетради и показа: та же раскладка, что в светлой */
