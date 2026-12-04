@@ -131922,7 +131922,7 @@ function MXShelf({ student }) {
   if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
   const tile = (kind, b) => { const s2 = st(kind, b), num = MaoMat_label(b).replace(/\D+/g, "");
     return H.createElement("button", { key: kind + b.id, className: "book" + (s2 === "open" ? "" : " lock") + (kind === "w" ? " wbk" : ""), onClick: () => s2 === "open" ? setView({ kind, id: b.id }) : tt(s2 === "soon" ? "Скоро появится" : "Откроет преподаватель") },
-      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=3" : MaoMat_COVERS[b.id], alt: "" })),
+      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=4" : MaoMat_COVERS[b.id], alt: "" })),
       H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, "")))); };
   return H.createElement("div", { className: "matbg", ref: rootRef }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
     H.createElement("div", { className: "shlbl" }, "Учебники"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("b", b))),
@@ -131933,16 +131933,19 @@ function MXShelfBook({ tb, isS, n, nav, onBack }) {
   let k = 0; const nums = (tb.lessons || []).map((l) => /^Повторение/.test(l[1] || "") ? 0 : ++k);
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[tb.id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("b", tb))),
     H.createElement("div", { className: "lessons" }, nums.map((num, i) => { const l = tb.lessons[i], L = MaoMat_READY[tb.id + ":" + (i + 1)], rev = !num || u && u.review && u.review(i + 1), ok = !!L && i + 1 <= reach;
-      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut") + (rev ? " rvc" : ""), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev && !/^Повт/.test(l[1] || "") ? "Повторение · " : "", l[1] || l[0], H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
+      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut") + (rev ? " rvc" : ""), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev ? H.createElement("span", { className: "rvt" }, H.createElement("b", null, "Повторение"), H.createElement("small", null, String(l[1] || "").replace(/^Повторение\s*·\s*/, ""))) : (l[1] || l[0]), H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
 }
+/* урок и тетрадь открываются во весь экран браузера (как F11); при выходе из урока — обратно */
+function MXfs() { try { MaoMat_isWide() && document.documentElement.requestFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen().catch(() => {}); } catch {} }
+try { new MutationObserver(() => { if (document.fullscreenElement && !document.querySelector(".mm-layer")) { clearTimeout(window.__mxfsT); window.__mxfsT = setTimeout(() => { if (document.fullscreenElement && !document.querySelector(".mm-layer")) document.exitFullscreen().catch(() => {}); }, 400); } }).observe(document.body, { childList: true, subtree: true }); } catch {}
 function MXShelfWB({ id, isS, n, nav, onBack }) {
   const tb = MaoMat_tb(id), Ls = MXWBlessons(id);
   const wb = isS ? MXFwb(n) : { data: [] };
   const [, force] = H.useState(0);
   const mine = isS ? (wb.data || []).filter((x) => x.studentId === n.child.id) : [];
   const cur = isS ? MXWBcur(n) : null;
-  const open = (L, preview) => nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWBd(L), preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) });
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=3", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
+  const open = (L, preview) => (MXfs(), nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWBd(L), preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) }));
+  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=4", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
     H.createElement("div", { className: "lessons wbls" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
       return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
@@ -133626,7 +133629,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="0c4dad36f6";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="851e259665";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134657,11 +134660,9 @@ html:not(.zz) body .mmx:not(.mxm) .matbg .book b{font-size:16px!important;line-h
 /* тёмная тема урока, тетради и показа: та же раскладка, что в светлой */
 html.theme-dark:not(.zz) body .mm-layer{background:linear-gradient(165deg,#1F2726 0%,#1C1F21 45%,#18191A 100%)!important;color:#F2F2F3}
 html.theme-dark:not(.zz) body .mm-layer .mm-lbar{background:transparent!important;box-shadow:none!important;transition:transform .25s ease,opacity .2s ease!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.theme-dark:not(.zz) body .mm-layer .mm-lbar[style*="-100%"]{opacity:0}
 html.theme-dark:not(.zz) body .mm-layer .mm-back,html.theme-dark:not(.zz) body .mm-layer .mm-lhd .wbbk{background:#232528!important;color:#F2F2F3!important;box-shadow:0 0 0 1px rgba(255,255,255,.06)!important}
 html.theme-dark:not(.zz) body .mm-layer .mm-lpills{background:#232528!important;box-shadow:0 0 0 1px rgba(255,255,255,.06)!important}
 html.theme-dark:not(.zz) body .mm-layer .mm-lpill.on{background:#F2F2F3!important;color:#111!important;box-shadow:none!important}
-html.theme-dark:not(.zz) body .mm-layer .mm-lbar .text-\[15px\],html.theme-dark:not(.zz) body .mm-layer .mm-lbar .font-semibold{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:21px;background:#232528;color:#F2F2F3;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 html.theme-dark:not(.zz) body .mm-layer .mm-lhd .wbprog{background:rgba(255,255,255,.08)!important}
 html.theme-dark:not(.zz) body .mm-layer .mm-wtile{background:#232528!important;border-color:transparent!important;box-shadow:0 1px 2px rgba(0,0,0,.25),0 12px 28px -22px rgba(0,0,0,.7);transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s,background-color .2s!important}
 html.theme-dark:not(.zz) body .mm-layer .mm-wtile:hover{transform:translateY(-2px);background:#282A2E!important}
@@ -134695,6 +134696,37 @@ html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq{background:linear-gradient
 html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq .mm-num{color:#1E4A82!important}
 html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-chip-z{background:#2C62A3!important}
 /* список уроков: повторения — приглушённые плитки */
+</style>
+<style id="mm-fix-1901">
+/* левая панель урока (кнопка показа) — по центру левого края в обеих темах */
+html:not(.zz) body .mm-layer .mm-lbar.mm-lbar2.mm-lbar2.mm-lbar2{position:fixed!important;top:50%!important;bottom:auto!important;left:0!important;right:auto!important;transform:translateY(-50%)!important;opacity:1!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* кнопка показа: обычная круглая, без подписи, не раздувается и не чернеет */
+html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn,html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn:hover{width:44px!important;min-width:44px;height:44px;padding:0!important;display:grid!important;place-items:center;border-radius:50%!important;transition:opacity .2s ease,transform .25s ease!important}
+html:not(.zz) body:not(.zz) .mm-layer .mm-lbar2 .mm-showbtn:hover{background:#fff!important;color:#111!important}
+html.theme-dark:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn,html.theme-dark:not(.zz) body:not(.zz) .mm-layer .mm-lbar2 .mm-showbtn:hover{background:#2D2F33!important;color:#F2F2F3!important}
+html:not(.zz) body .mm-layer .mm-showlbl{display:none!important}
+html:not(.zz) body .mm-layer .mm-lbar2 .mm-showbtn svg{display:block;margin:0}
+/* книга 1: плашки грамматики цвета книги (зелёный 毛毛汉语 1) */
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq{background:linear-gradient(120deg,#1F7A46 0%,#2F9E5B 100%)!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq .mm-num{color:#1F7A46!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-chip-z{background:#2F9E5B!important;color:#fff!important}
+/* плитки уроков: текст не подходит к цифре; повторение — две строки */
+html:not(.zz) body .mmx:not(.mxm) .matbg .lessons .les{padding:14px calc(20px + 2.6vw) 14px 16px!important}
+html:not(.zz) body .mmx:not(.mxm) .matbg .lessons .les .nb{font-size:clamp(24px,2vw,38px)!important;right:12px!important}
+html.theme-dark:not(.zz) body .mm-lhd .wblt .pill{background:transparent!important;box-shadow:none!important;padding:0!important}
+html:not(.zz) body .mxm .matbg .les{padding:0 80px 0 18px!important}
+.matbg .les .rvt{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.matbg .les .rvt b{font-weight:600}
+.matbg .les .rvt small{font-size:.86em;opacity:.6;font-weight:500}
+/* текущий урок: мягкая лавандовая плитка вместо чёрной */
+html:not(.zz) body .matbg .les.now{background:linear-gradient(160deg,#EDE8FD,#E2DBFB)!important;color:#111!important}
+html:not(.zz) body .matbg .les.now *{color:#111}
+html:not(.zz) body .matbg .les.now .nb{color:rgba(0,0,0,.16)!important}
+html.theme-dark:not(.zz) body .matbg .les.now{background:#3A3550!important;color:#F2F2F3!important}
+html.theme-dark:not(.zz) body .matbg .les.now *{color:#F2F2F3}
+html.theme-dark:not(.zz) body .matbg .les.now .nb{color:rgba(255,255,255,.18)!important}
+/* цифры в кружках — строго по центру (без запаса под выносные элементы шрифта) */
+html:not(.zz) body .mm-num,html:not(.zz) body .wbn,html:not(.zz) body .wbth .tn{display:inline-grid!important;place-items:center;line-height:1!important;text-box:trim-both cap alphabetic}
 </style>
 </body>
 </html>
