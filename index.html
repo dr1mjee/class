@@ -131888,14 +131888,25 @@ function MXShelf({ student }) {
       if (root.closest(".mxm")) return;
       const v = root.closest(".view") || root.parentElement, sh = [...root.querySelectorAll(".shelf")];
       if (!sh.length) return;
-      sh.forEach((e) => { e.style.maxWidth = ""; e.style.removeProperty("grid-template-columns"); e.style.removeProperty("justify-content"); });
+      sh.forEach((e) => { e.style.maxWidth = ""; e.style.marginLeft = ""; e.style.marginRight = ""; e.style.removeProperty("grid-template-columns"); e.style.removeProperty("justify-content"); });
+      root.querySelectorAll("[data-mxfit]").forEach((l) => { l.style.maxWidth = ""; l.style.marginLeft = ""; l.style.marginRight = ""; delete l.dataset.mxfit; });
+      const imgs = [...root.querySelectorAll(".shelf .book img")];
+      imgs.forEach((im) => { im.style.removeProperty("aspect-ratio"); im.style.height = ""; im.style.objectFit = ""; im.style.objectPosition = ""; });
+      /* обложки вплотную на всю ширину; если не влезает по высоте — слегка подрезаем обложки снизу */
+      { const over0 = v.scrollHeight - v.clientHeight, im0 = imgs[0];
+        if (over0 > 0 && im0) { const h0 = im0.getBoundingClientRect().height, nh = h0 - over0 / sh.length - 2;
+          if (nh >= h0 * 0.9) { imgs.forEach((im) => { im.style.setProperty("aspect-ratio", "auto", "important"); im.style.height = nh + "px"; im.style.objectFit = "cover"; im.style.objectPosition = "top"; }); return; } } }
       let nw = 0;
-      for (let i = 0; i < 10; i++) { const over = v.scrollHeight - v.clientHeight; if (over <= 0) break; const w = sh[0].getBoundingClientRect().width; nw = Math.max(680, w - over * 6 / 2.6 - 6); sh.forEach((e) => { e.style.maxWidth = nw + "px"; }); if (nw <= 680) break; }
+      if (v.scrollHeight - v.clientHeight > 0) { let lo = 680, hi = sh[0].getBoundingClientRect().width;
+        for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; sh.forEach((e) => { e.style.maxWidth = mid + "px"; }); if (v.scrollHeight - v.clientHeight > 0) hi = mid; else lo = mid; }
+        nw = lo; sh.forEach((e) => { e.style.maxWidth = nw + "px"; }); }
       if (nw) {
         /* карточки остаются того размера, при котором всё помещается без прокрутки, а ряд растягивается на всю ширину */
         const cs = getComputedStyle(sh[0]), cols = cs.gridTemplateColumns.split(" ").length, gap = parseFloat(cs.columnGap) || 0;
         const cw = (sh[0].getBoundingClientRect().width - gap * (cols - 1)) / cols;
-        sh.forEach((e) => { e.style.maxWidth = ""; e.style.setProperty("grid-template-columns", "repeat(" + cols + ", " + cw + "px)", "important"); e.style.setProperty("justify-content", "space-between", "important"); });
+        /* обложки вплотную: ряд нужной ширины по центру, подписи «Учебники»/«Тетради» ровно над ним */
+        const tw = cw * cols + gap * (cols - 1);
+        sh.forEach((e) => { e.style.maxWidth = tw + "px"; e.style.marginLeft = "auto"; e.style.marginRight = "auto"; e.style.removeProperty("grid-template-columns"); const lb = e.previousElementSibling; if (lb && !lb.classList.contains("shelf")) { lb.style.maxWidth = tw + "px"; lb.style.marginLeft = "auto"; lb.style.marginRight = "auto"; lb.dataset.mxfit = "1"; } });
       }
     };
     fit(); const t = setTimeout(fit, 300);
@@ -133612,7 +133623,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="5b9537f4c3";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="9624072b24";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134096,7 +134107,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .mmx:not(.mxm) .matbg .lessons.wbls{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .mmx:not(.mxm) .matbg .lessons .les{padding:14px calc(14px + 2.3vw) 14px 14px!important;min-height:92px;font-size:clamp(12.5px,1vw,16px)!important;line-height:1.3;hyphens:manual;overflow-wrap:normal;word-break:normal;text-align:left}
 .mmx:not(.mxm) .matbg .lessons .les .nb{font-size:clamp(26px,2.4vw,44px)!important;right:10px!important}
-.mmx:not(.mxm) .matbg .lessons .les.rvc{background:rgba(255,255,255,.55)}
+
 .mxm .matbg .lessons .les.rvc{margin-bottom:10px}
 
 /* урок: без верхней панели — слева только «назад» и «показ урока», название урока в начале страницы */
@@ -134405,7 +134416,7 @@ html .mm-layer .mm-tcard .mm-item{background:transparent!important}
 .theme-dark .wbwrap .wbscore b{color:#111!important}
 .theme-dark .wbwrap .wbsay .hit{color:#6BD394}.theme-dark .wbwrap .wbsay .miss{color:#F59E6B}
 /* полка Материалов: компактно */
-.mmx:not(.mxm) .matbg .shelf{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;}
+.mmx:not(.mxm) .matbg .shelf{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;}
 .mmx:not(.mxm) .view>.matbg{min-height:calc(100% - 36px)!important}
 .mmx:not(.mxm) .matbg .book img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:12px}
 .matbg .book b{display:flex!important;flex-direction:column;font-size:clamp(12px,1vw,14px)!important;line-height:1.25}.matbg .book b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -134677,7 +134688,6 @@ html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq{background:linear-gradient
 html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq .mm-num{color:#1E4A82!important}
 html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-chip-z{background:#2C62A3!important}
 /* список уроков: повторения — приглушённые плитки */
-html.theme-dark:not(.zz) body .mmx:not(.mxm) .matbg .lessons .les.rvc{background:rgba(42,42,45,.5)!important}
 </style>
 </body>
 </html>
