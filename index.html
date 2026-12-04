@@ -131922,7 +131922,7 @@ function MXShelf({ student }) {
   if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
   const tile = (kind, b) => { const s2 = st(kind, b), num = MaoMat_label(b).replace(/\D+/g, "");
     return H.createElement("button", { key: kind + b.id, className: "book" + (s2 === "open" ? "" : " lock") + (kind === "w" ? " wbk" : ""), onClick: () => s2 === "open" ? setView({ kind, id: b.id }) : tt(s2 === "soon" ? "Скоро появится" : "Откроет преподаватель") },
-      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=4" : MaoMat_COVERS[b.id], alt: "" })),
+      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=5" : MaoMat_COVERS[b.id], alt: "" })),
       H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, "")))); };
   return H.createElement("div", { className: "matbg", ref: rootRef }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
     H.createElement("div", { className: "shlbl" }, "Учебники"), H.createElement("div", { className: "shelf" }, books.map((b) => tile("b", b))),
@@ -131945,7 +131945,7 @@ function MXShelfWB({ id, isS, n, nav, onBack }) {
   const mine = isS ? (wb.data || []).filter((x) => x.studentId === n.child.id) : [];
   const cur = isS ? MXWBcur(n) : null;
   const open = (L, preview) => (MXfs(), nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWBd(L), preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) }));
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=4", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
+  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=5", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
     H.createElement("div", { className: "lessons wbls" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
       return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
@@ -133629,7 +133629,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="851e259665";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="2ec052803f";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134655,6 +134655,7 @@ html:not(.zz) body .mxm .sgroup .sfield .stzb{flex:none!important;margin:0!impor
 <style id="mx-shelf-big">
 /* крупные обложки на ПК, полка листается */
 html:not(.zz) body .mmx:not(.mxm) .matbg .book b{font-size:16px!important;line-height:1.3;margin-top:4px}
+html:not(.zz) body .mmx:not(.mxm) .matbg:has(.shelf) .shelf,html:not(.zz) body .mmx:not(.mxm) .matbg:has(.shelf)>*,html:not(.zz) body .mmx:not(.mxm) .matbg:has(.shelf)>*>*:has(+.shelf){max-width:1040px;margin-left:auto!important;margin-right:auto!important;width:100%}
 </style>
 <style id="mm-newstyle-dark">
 /* тёмная тема урока, тетради и показа: та же раскладка, что в светлой */
