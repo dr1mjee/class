@@ -131615,7 +131615,7 @@ function MXClaims({ n, compact }) {
     (cl.dates || []).length ? H.createElement("span", { className: "m" }, (cl.dates || []).slice().sort().map((d) => MX.dl(d)).join(", ")) : null,
     H.createElement("div", { className: "mxc-acts" }, H.createElement("button", { className: "mxc-no", disabled: busy === cl.id, onClick: () => go(cl, false) }, "Не пришло"), H.createElement("button", { className: "mxc-yes", disabled: busy === cl.id, onClick: () => go(cl, true) }, "Подтвердить")))));
 }
-const MXF_TABS = [["home", "Главная", "today"], ["schedule", "Расписание", "schedule"], ["messages", "Чат", "chat"], ["pay", "Оплата", "income"], ["materials", "Материалы", "book"]];
+const MXF_TABS = [["home", "Сегодня", "today"], ["schedule", "Расписание", "schedule"], ["messages", "Чат", "chat"], ["pay", "Оплата", "income"], ["materials", "Материалы", "book"]];
 function MXFwaits(n) {
   const t = yt(), from = MMpayFrom({ settings: n.settings || {} });
   if (from > t) return [];
@@ -131645,7 +131645,7 @@ function MXFApp() {
     H.createElement("main", { className: "mxm-main", key: tab + (top ? nav.stack.length : "") }, top && top.title ? H.createElement("div", { className: "mxm-top mxm-pt" }, H.createElement("button", { className: "mxm-back", "aria-label": "Назад", onClick: () => nav.pop() }, "‹"), H.createElement("span", { className: "mxm-ptt" }, H.createElement("b", null, top.title), top.sub ? H.createElement("small", null, top.sub) : null)) : null, top ? H.createElement("div", { className: "oldview " + (top.cls || "") }, view) : view),
     !top ? H.createElement(MXMTabs, { tab, onTab: (id) => nav.setTab(id), items: MXF_TABS.map(([id, l, ic]) => [id, l, ic, badges[id] || 0]) }) : null,
     prof ? c.jsx(p4, { onClose: () => setProf(false) }) : null);
-  const TITLE = { home: "Главная", schedule: "Расписание", materials: "Материалы", messages: "Чат", pay: "Оплата" };
+  const TITLE = { home: "Сегодня", schedule: "Расписание", materials: "Материалы", messages: "Чат", pay: "Оплата" };
   return H.createElement("div", { className: "mmx mmx-root mxf" }, H.createElement("div", { className: "shell" }, H.createElement("div", { className: "app" },
     H.createElement("aside", { className: "side", "aria-label": "Меню" }, H.createElement("div", { className: "brand" }, H.createElement("b", null, "Maomao Class")),
       H.createElement("nav", null, MXF_TABS.map(([id, label]) => H.createElement("button", { key: id, className: "nav" + (tab === id && !top ? " on" : ""), onClick: () => nav.setTab(id) }, H.createElement("span", null, label), badges[id] ? H.createElement("span", { className: "n" }, badges[id]) : null))),
@@ -133570,7 +133570,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="36dbcf14f3";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="51aa291ea0";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
