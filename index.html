@@ -127638,7 +127638,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
                 className: Te("w-full max-w-[1040px] mx-auto px-5 lg:px-10 pb-16", canHover && "pt-4"),
                 style: wide ? { zoom: MaoMat_zoom() } : void 0,
                 children: [
-                  c.jsxs("div", { className: "mm-lhd", children: [c.jsxs("div", { className: "wbtop", children: [c.jsx("button", { className: "wbbk", "aria-label": "Выйти", onClick: nav.pop, children: "‹" }), c.jsxs("div", { className: "wblt", children: [c.jsx("span", { className: "pill", children: L.num ? "Урок " + L.num : "Повторение" }), c.jsx("small", { children: L.titleRu || L.title })] })] }), c.jsx(MMLProg, { box })] }),
+                  c.jsxs("div", { className: "mm-lhd", children: [c.jsxs("div", { className: "wbtop", children: [c.jsx("button", { className: "wbbk", "aria-label": "Выйти", onClick: nav.pop, children: "‹" }), c.jsxs("div", { className: "wblt", children: [c.jsx("span", { className: "pill", children: L.num ? "Урок " + L.num : "Повторение" }), c.jsx("small", { children: L.titleRu || L.title })] }), L.mm && c.jsx("button", { type: "button", className: "wbbk mm-playbtn", "aria-label": "Показ урока", title: "Показ урока", onClick: () => (MaoMat_stop(), setShow(!0)), children: c.jsx(MaoMat_IconShow, { size: 20 }) })] }), c.jsx(MMLProg, { box })] }),
                   has.words && c.jsxs("section", {
                     "data-sec": "words",
                     children: [
@@ -129806,8 +129806,7 @@ function MaoMat_MMShow({ L, onClose }) {
           onMouseEnter: () => (clearTimeout(barT.current), setBar(!0)),
           onMouseLeave: () => hideBar(900),
           children: [
-            c.jsx("button", { type: "button", onClick: onClose, "aria-label": "Закрыть показ", className: "mm-back shrink-0", children: c.jsx(Bi, { size: 20 }) }),
-            c.jsx("div", { className: "mm-sh-ltitle", children: (L.num ? "Урок " + L.num : "Повторение") + " · " + (L.titleRu || L.title) }),
+            c.jsx("button", { type: "button", onClick: onClose, "aria-label": "Выйти", title: "Выйти", className: "mm-back shrink-0", children: c.jsx(Bi, { size: 20 }) }),
           ],
         }),
         c.jsx("div", { ref: stage, className: "mm-sh-stage", children: c.jsx("div", { className: Te("mm-sh-slide", "mm-shs-" + s.t, s.t === "text" && (s.tx.type === "chat" ? "mm-shs-lyr mm-shs-chat" : "mm-shs-lyr")), children: body }, i) }),
@@ -133633,7 +133632,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#111}
 .theme-dark .mmx .oldview:has(.mxls){color:#F2F2F3;--ink:#F2F2F3}.theme-dark .mmx .mxls-head h1{color:#F2F2F3}
 .theme-dark .mmx .mxls-card .btn.dark{background:#111;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#FF6B6F}
-</style><script>(function(){var B="2a5da1d835";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="18cac55c57";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(0,0,0,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134745,6 +134744,15 @@ html.theme-dark:not(.zz) body .matbg .les.now *{color:#F2F2F3}
 html.theme-dark:not(.zz) body .matbg .les.now .nb{color:rgba(255,255,255,.18)!important}
 /* цифры в кружках — строго по центру (без запаса под выносные элементы шрифта) */
 html:not(.zz) body .mm-num,html:not(.zz) body .wbn,html:not(.zz) body .wbth .tn{display:inline-grid!important;place-items:center;line-height:1!important;text-box:trim-both cap alphabetic}
+
+/* показ урока: слева сверху всегда только «Выйти», без номера и названия; запуск показа — кнопка плеера справа сверху в шапке урока; левая выезжающая панель убрана */
+.mm-show .mm-sh-bar{opacity:1!important;transform:none!important;pointer-events:none!important}
+.mm-show .mm-sh-bar button{pointer-events:auto!important}
+.mm-show .mm-sh-ltitle{display:none!important}
+.mm-lhd .wbtop .mm-playbtn{margin-left:auto;display:grid!important;place-items:center;padding:0;flex:none}
+.mm-lhd .wbtop .mm-playbtn svg{display:block}
+.mm-ldock,.mm-ldock-hot,.mm-ldock-hint{display:none!important}
+html:not(.zz) body:not(.zz) .mm-layer .mm-lbar2 .mm-showbtn,html:not(.zz) body:not(.zz) .mm-layer .mm-lbar2 .mm-showbtn:hover,html.theme-dark:not(.zz) body:not(.zz) .mm-layer .mm-lbar2 .mm-showbtn{display:none!important}
 </style>
 </body>
 </html>
