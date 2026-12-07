@@ -4162,10 +4162,10 @@ function MMSoundBtn() {
   H.useEffect(() => (MaoMat_sndSubs.add(setM), () => MaoMat_sndSubs.delete(setM)), []);
   return c.jsx("button", { type: "button", className: "wbbk mm-sndbtn" + (m ? " off" : ""), "aria-label": m ? "Включить звук" : "Выключить звук", title: m ? "Включить звук" : "Выключить звук", "aria-pressed": !m, onClick: () => MaoMat_setMuted(!m),
     children: c.jsxs("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
-      c.jsx("path", { d: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" }),
-      c.jsx("path", { className: "w1", d: "M15.5 9a4 4 0 0 1 0 6" }),
-      c.jsx("path", { className: "w2", d: "M18 6.5a7.5 7.5 0 0 1 0 11" }),
-      c.jsx("path", { className: "x", d: "M3.5 3.5l17 17" })] }) });
+      c.jsx("path", { d: "M5 9.5v5h3.5L13 18.5v-13L8.5 9.5z" }),
+      c.jsx("path", { className: "w1", d: "M16.5 9a4 4 0 0 1 0 6" }),
+      c.jsx("path", { className: "w2", d: "M19 6.5a7.5 7.5 0 0 1 0 11" }),
+      c.jsx("path", { className: "x xb", d: "M5 5L19 19" }), c.jsx("path", { className: "x", d: "M5 5L19 19" })] }) });
 }
 function MaoMat_speak(text, key, onEnd) {
   if (MaoMat_muted()) { onEnd && setTimeout(onEnd, 0); return; }
@@ -133702,7 +133702,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#272D20}
 .theme-dark .mmx .oldview:has(.mxls){color:#F4F6F1;--ink:#F4F6F1}.theme-dark .mmx .mxls-head h1{color:#F4F6F1}
 .theme-dark .mmx .mxls-card .btn.dark{background:#272D20;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#A9604A}
-</style><script>(function(){var B="b1796633795";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796634118";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C2CCB6 0%,#D9E0D1 45%,#E8EDE3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(23,28,19,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -135069,12 +135069,29 @@ img[src^="logo.svg"],img[src^="logo-dark.svg"]{display:none!important}
 .mm-lhd .wbtop .mm-sndbtn{margin-left:auto;display:grid!important;place-items:center;padding:0;flex:none}
 .mm-lhd .wbtop .mm-sndbtn~.mm-playbtn{margin-left:0}
 .mm-sndbtn svg{display:block}
-.mm-sndbtn .x{stroke-dasharray:25;stroke-dashoffset:25;transition:stroke-dashoffset .3s cubic-bezier(.2,.7,.2,1)}
+.mm-sndbtn .xb{stroke:#fff;stroke-width:4.6}
+.mm-sndbtn .x{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .3s cubic-bezier(.2,.7,.2,1)}
 .mm-sndbtn .w1,.mm-sndbtn .w2{transition:opacity .2s}
 .mm-sndbtn.off .x{stroke-dashoffset:0}
-.mm-sndbtn.off .w1,.mm-sndbtn.off .w2{opacity:0}
+.mm-sndbtn.off .w1,.mm-sndbtn.off .w2{opacity:.35}
 .mm-sndbtn.off{color:#96A388}
 @media (max-width:1023px){html body .mm-lhd .wbtop .mm-playbtn,html body .mm-layer .mm-playbtn{display:none!important}}
+
+/* Статусы: шесть различимых тонов в палитре (7 дек вечер)
+   запланирован — белый; был — матча; без отметки — лазурь; пропуск — киноварь; ждёт оплаты — золотистая охра; отменён — серая штриховка */
+html:not(.zz) body .mmx,html:not(.zz) body .mxm,html:not(.zz) body .mxf{
+ --ok:#5E8A47!important;--unm:#5F7F95!important;--bad:#B0624A!important;--wait:#C0913A!important;
+ --ev-done:#DAE7CB!important;--ev-unm:#E3ECF2!important;--ev-unm-b:#7F9BAE!important;--ev-miss:#F3DDD3!important;--ev-miss-t:#8E4532!important;
+ --lg-done:#5E8A47!important;--lg-unm:#5F7F95!important;--lg-miss:#B0624A!important;--lg-wait:#C0913A!important;--lg-ring:#96A388!important}
+html:not(.zz) body .mmx .legend span:nth-child(3) i{border-color:#5F7F95!important}
+html:not(.zz) body .mmx .pd,html:not(.zz) body .mxm .pd{background:#C0913A!important}
+
+/* ПК: список уроков книги растягивается на всю высоту (7 дек вечер) */
+html:not(.zz) body .mmx:not(.mxm) .matbg:has(>.lessons){display:flex;flex-direction:column;box-sizing:border-box;min-height:100%}
+html:not(.zz) body .mmx:not(.mxm) .matbg>.lessons{flex:1 1 auto;grid-auto-rows:minmax(92px,1fr)!important;grid-template-rows:none!important;align-content:stretch}
+html:not(.zz) body .mmx:not(.mxm) .matbg>.lessons .les{min-height:0!important;height:100%}
+html:not(.zz) body .mmx:not(.mxm) .view:has(>.matbg>.lessons){display:flex;flex-direction:column}
+html:not(.zz) body .mmx:not(.mxm) .view>.matbg:has(>.lessons){flex:1 0 auto;min-height:0!important}
 </style>
 </body>
 </html>
