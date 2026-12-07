@@ -133723,7 +133723,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#272D20}
 .theme-dark .mmx .oldview:has(.mxls){color:#F4F6F1;--ink:#F4F6F1}.theme-dark .mmx .mxls-head h1{color:#F4F6F1}
 .theme-dark .mmx .mxls-card .btn.dark{background:#272D20;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#A9604A}
-</style><script>(function(){var B="b1796650451";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796653741";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C2CCB6 0%,#D9E0D1 45%,#E8EDE3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(23,28,19,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -135118,6 +135118,12 @@ html:not(.zz) body .mmx:not(.mxm) .view>.matbg:has(>.lessons){flex:1 0 auto;min-
 .wbbk{display:grid;place-items:center;padding:0}
 html body .mxm .mxm-ava:not(:has(img)){line-height:1;padding-bottom:2px}
 @media (max-width:1023px){.mm-layer .mm-lrail{display:none!important}}
+
+/* телефон, карточка ученика: вкладки внутри полей экрана, кнопка «назад» не прилипает к карточке */
+html:not(.zz) body .mxm .mxm-card .tabs.dk{margin:14px 0 6px!important;padding:4px!important;width:100%;box-sizing:border-box;-webkit-mask-image:none!important;mask-image:none!important;gap:2px!important;border-radius:22px}
+html:not(.zz) body .mxm .mxm-card .tabs.dk button{flex:none!important;padding:0 14px!important}
+html:not(.zz) body .mxm .mxm-card .tabs.dk{overflow-x:auto!important;scroll-padding:0 4px}
+html:not(.zz) body .mxm .mxm-card>.mxm-top{margin-bottom:14px}
 
 /* проверка цветов (colorcheck.py): вторичный текст на фоне — темнее, чтобы контраст ≥ 4.5 */
 html:not(.zz):not(.zy) body .mxm :is(.mxm-lbl,.mxm-sub){color:#48533D!important}
