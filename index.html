@@ -133712,7 +133712,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#272D20}
 .theme-dark .mmx .oldview:has(.mxls){color:#F4F6F1;--ink:#F4F6F1}.theme-dark .mmx .mxls-head h1{color:#F4F6F1}
 .theme-dark .mmx .mxls-card .btn.dark{background:#272D20;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#A9604A}
-</style><script>(function(){var B="b1796644801";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796645681";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C2CCB6 0%,#D9E0D1 45%,#E8EDE3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(23,28,19,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -135107,6 +135107,18 @@ html:not(.zz) body .mmx:not(.mxm) .view>.matbg:has(>.lessons){flex:1 0 auto;min-
 .wbbk{display:grid;place-items:center;padding:0}
 html body .mxm .mxm-ava:not(:has(img)){line-height:1;padding-bottom:2px}
 @media (max-width:1023px){.mm-layer .mm-lrail{display:none!important}}
+
+/* телефон: главная плашка «Сегодня» (преподаватель и ученик) и «Оплата» ученика — хвоя, как в «Доходе» */
+html:not(.zz) body .mxm :is(.mxm-next,.mxf-paybig){background:linear-gradient(160deg,#3A4632,#2C3426)!important;color:#F4F6F1!important;box-shadow:0 16px 34px -18px rgba(23,28,19,.6)}
+html:not(.zz) body .mxm .mxm-next .t,html:not(.zz) body .mxm .mxf-paybig>span{color:#C2CCB6!important}
+html:not(.zz) body .mxm .mxm-next .n,html:not(.zz) body .mxm .mxf-paybig>b{color:#F4F6F1!important}
+html:not(.zz) body .mxm .mxm-next .m,html:not(.zz) body .mxm .mxf-paybig small{color:#AEBAA0!important}
+html:not(.zz) body .mxm .mxm-next .mxm-bw{background:#EBF0E5!important;color:#2C3426!important}
+html:not(.zz) body .mxm .mxm-next .mxm-bk{background:rgba(235,240,229,.14)!important;color:#F4F6F1!important}
+html:not(.zz) body .mxm .mxf-paybig .pls{background:rgba(235,240,229,.09)!important}
+html:not(.zz) body .mxm .mxf-paybig .pls div{color:#C2CCB6}
+html:not(.zz) body .mxm .mxf-paybig .pls em{color:#F4F6F1}
+html:not(.zz) body .mxm .mxf-paybig .pls div+div{border-top-color:rgba(235,240,229,.1)!important}
 
 /* телефон, доход: хвойная главная плашка (вариант C), остальные плашки белые */
 html:not(.zz) body .mxm .mxi-hero{background:linear-gradient(160deg,#3A4632,#2C3426)!important;color:#EBF0E5!important;box-shadow:0 16px 34px -18px rgba(23,28,19,.6)}
