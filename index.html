@@ -4162,9 +4162,9 @@ function MMSoundBtn() {
   H.useEffect(() => (MaoMat_sndSubs.add(setM), () => MaoMat_sndSubs.delete(setM)), []);
   return c.jsx("button", { type: "button", className: "wbbk mm-sndbtn" + (m ? " off" : ""), "aria-label": m ? "Включить звук" : "Выключить звук", title: m ? "Включить звук" : "Выключить звук", "aria-pressed": !m, onClick: () => MaoMat_setMuted(!m),
     children: c.jsxs("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
-      c.jsx("path", { d: "M5 9.5v5h3.5L13 18.5v-13L8.5 9.5z" }),
-      c.jsx("path", { className: "w1", d: "M16.5 9a4 4 0 0 1 0 6" }),
-      c.jsx("path", { className: "w2", d: "M19 6.5a7.5 7.5 0 0 1 0 11" }),
+      c.jsx("path", { d: "M3.7 9.5v5h3.5L11.7 18.5v-13L7.2 9.5z" }),
+      c.jsx("path", { className: "w1", d: "M15.2 9a4 4 0 0 1 0 6" }),
+      c.jsx("path", { className: "w2", d: "M17.7 6.5a7.5 7.5 0 0 1 0 11" }),
       c.jsx("path", { className: "x xb", d: "M5 5L19 19" }), c.jsx("path", { className: "x", d: "M5 5L19 19" })] }) });
 }
 function MaoMat_speak(text, key, onEnd) {
@@ -127671,7 +127671,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
                 className: Te("w-full max-w-[1040px] mx-auto px-5 lg:px-10 pb-16", canHover && "pt-4"),
                 style: wide ? { zoom: MaoMat_zoom() } : void 0,
                 children: [
-                  c.jsxs("div", { className: "mm-lhd", children: [c.jsxs("div", { className: "wbtop", children: [c.jsx("button", { className: "wbbk", "aria-label": "Выйти", onClick: nav.pop, children: "‹" }), c.jsxs("div", { className: "wblt", children: [c.jsx("span", { className: "pill", children: L.num ? "Урок " + L.num : "Повторение" }), c.jsx("small", { children: L.titleRu || L.title })] }), c.jsx(MMSoundBtn, {}), L.mm && c.jsx("button", { type: "button", className: "wbbk mm-playbtn", "aria-label": "Показ урока", title: "Показ урока", onClick: () => (MaoMat_stop(), setShow(!0)), children: c.jsx(MaoMat_IconShow, { size: 20 }) })] }), c.jsx(MMLProg, { box })] }),
+                  c.jsxs("div", { className: "mm-lhd", children: [c.jsxs("div", { className: "wbtop", children: [c.jsx("button", { className: "wbbk", "aria-label": "Выйти", onClick: nav.pop, children: c.jsx("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: { display: "block" }, children: c.jsx("path", { d: "M15 5.5l-6.5 6.5 6.5 6.5" }) }) }), c.jsxs("div", { className: "wblt", children: [c.jsx("span", { className: "pill", children: L.num ? "Урок " + L.num : "Повторение" }), c.jsx("small", { children: L.titleRu || L.title })] }), c.jsx(MMSoundBtn, {}), L.mm && c.jsx("button", { type: "button", className: "wbbk mm-playbtn", "aria-label": "Показ урока", title: "Показ урока", onClick: () => (MaoMat_stop(), setShow(!0)), children: c.jsx(MaoMat_IconShow, { size: 20 }) })] }), c.jsx(MMLProg, { box })] }),
                   has.words && c.jsxs("section", {
                     "data-sec": "words",
                     children: [
@@ -131620,7 +131620,7 @@ function MXMStudents({ open }) {
   const sched = (id) => n.series.filter((s2) => s2.isActive && s2.studentIds.includes(id)).map((s2) => s2.scheduleText).join(" · ") || "Без расписания";
   if (sel) return H.createElement("div", { className: "mxm-card" }, H.createElement("div", { className: "mxm-top" }, H.createElement("button", { className: "mxm-back", "aria-label": "Назад", onClick: () => setSel(null) }, "‹")), H.createElement(MXStudent, { key: sel, id: sel, open }));
   return H.createElement(H.Fragment, null,
-    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, arch ? "Архив" : "Ученики"), H.createElement("button", { className: "mxm-plus", "aria-label": "Новый ученик", onClick: () => setAdd(true) }, "+")),
+    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, arch ? "Архив" : "Ученики"), H.createElement("button", { className: "mxm-plus", "aria-label": "Новый ученик", onClick: () => setAdd(true) }, H.createElement("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", "aria-hidden": "true", style: { display: "block" } }, H.createElement("path", { d: "M12 5v14M5 12h14" })))),
     H.createElement("div", { className: "mxm-pad" }, H.createElement("input", { className: "mxm-search", placeholder: "Поиск", "aria-label": "Поиск ученика", value: q, onChange: (e) => setQ(e.target.value) })),
     list.length ? H.createElement("section", { className: "card mxm-stus" }, list.map((s) => H.createElement("button", { key: s.id, className: "mxm-stu", onClick: () => setSel(s.id) },
       H.createElement("span", { className: "av", style: { background: MX.col(s.id) } }, MXini(s.name)),
@@ -133702,7 +133702,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#272D20}
 .theme-dark .mmx .oldview:has(.mxls){color:#F4F6F1;--ink:#F4F6F1}.theme-dark .mmx .mxls-head h1{color:#F4F6F1}
 .theme-dark .mmx .mxls-card .btn.dark{background:#272D20;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#A9604A}
-</style><script>(function(){var B="b1796634118";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796638405";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C2CCB6 0%,#D9E0D1 45%,#E8EDE3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(23,28,19,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134265,12 +134265,12 @@ html:not(.zz) body .mm-layer .mm-lbar2 .mm-back:not(.mm-showbtn){display:none!im
 .theme-dark .mxfl-go{background:#272D20}
 .mxf:not(.mxm) .mxfl-bk,.mxf:not(.mxm) .mxfl-card{background:#F4F6F1}
 .theme-dark .mxf:not(.mxm) .mxfl-bk,.theme-dark .mxf:not(.mxm) .mxfl-card{background:#2C3426}
-</style><link rel="icon" href="favicon.svg?v=8" type="image/svg+xml">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=8">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=8">
-<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=8">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=8" />
+</style><link rel="icon" href="favicon.svg?v=9" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=9">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=9">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=9">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=9">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=9" />
 <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogItCc0LDQvtC80LDQviDQmtC70LDRgdGBIiwgInNob3J0X25hbWUiOiAi0JzQsNC+0LzQsNC+INCa0LvQsNGB0YEiLCAic3RhcnRfdXJsIjogIi4iLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiI0Y0RjRGNSIsICJ0aGVtZV9jb2xvciI6ICIjRjRGNEY1IiwgImljb25zIjogW3sic3JjIjogImh0dHBzOi8vY2xhc3MubWFvbWFvLXNjaG9vbC5jb20vaWNvbi0xOTIucG5nP3Y9NCIsICJzaXplcyI6ICIxOTJ4MTkyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIn0sIHsic3JjIjogImh0dHBzOi8vY2xhc3MubWFvbWFvLXNjaG9vbC5jb20vaWNvbi01MTIucG5nP3Y9NCIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55In1dfQ==" />
 <style id="mxwb-css">
 .wb,.wbl{display:flex;flex-direction:column;color:#272D20}
@@ -135092,6 +135092,10 @@ html:not(.zz) body .mmx:not(.mxm) .matbg>.lessons{flex:1 1 auto;grid-auto-rows:m
 html:not(.zz) body .mmx:not(.mxm) .matbg>.lessons .les{min-height:0!important;height:100%}
 html:not(.zz) body .mmx:not(.mxm) .view:has(>.matbg>.lessons){display:flex;flex-direction:column}
 html:not(.zz) body .mmx:not(.mxm) .view>.matbg:has(>.lessons){flex:1 0 auto;min-height:0!important}
+
+/* Центровка значков в круглых кнопках (7 дек вечер) */
+.wbbk{display:grid;place-items:center;padding:0}
+html body .mxm .mxm-ava:not(:has(img)){line-height:1;padding-bottom:2px}
 </style>
 </body>
 </html>
