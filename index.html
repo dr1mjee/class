@@ -129985,13 +129985,13 @@ MaoMat_MM_LESSONS.forEach((L) => {
   MaoMat_READY[L.key] = L;
 });
 MaoMat_BOOKS.push({ id: "mm_hy1", title: "Maomao Chinese 1", author: "Школа китайского языка Маомао", lessons: [["你好！", "Здравствуйте!", 1], ["你是哪国人？", "Из какой ты страны?", 2], ["这是我的朋友", "Это мой друг", 3], ["我家有五口人", "В моей семье пять человек", 4], ["我们的学校很大", "Наш университет большой", 5], ["复习（一）", "Повторение · уроки 1–5", 0], ["今天几月几号？", "Какое сегодня число?", 6], ["现在几点？", "Который час?", 7], ["我的一天", "Мой день", 8], ["你在做什么呢？", "Что ты делаешь?", 9], ["周末你想做什么？", "Что ты хочешь делать в выходные?", 10], ["复习（二）", "Повторение · уроки 6–10", 0], ["你在哪儿？", "Где ты?", 11], ["这个多少钱？", "Сколько это стоит?", 12], ["我们去饭店吧", "Пойдём в ресторан", 13], ["怎么去？", "Как добраться?", 14], ["我生病了", "Я заболела", 15], ["复习（三）", "Повторение · уроки 11–15", 0], ["今天冷不冷？", "Сегодня холодно?", 16], ["你昨天去哪儿了？", "Куда ты ходил вчера?", 17], ["她穿着红衣服", "На ней красная одежда", 18], ["明天是我的生日", "Завтра мой день рождения", 19], ["我的新家", "Мой новый дом", 20], ["复习（四）", "Повторение · уроки 16–20", 0]] });
-MaoMat_COVERS["mm_hy1"] = "covers/mm_hy1.webp?v=8";
-MaoMat_TINT["mm_hy1"] = "#EFF1EB";
+MaoMat_COVERS["mm_hy1"] = "covers/mm_hy1.webp?v=9";
+MaoMat_TINT["mm_hy1"] = "#EEF1EA";
 MaoMat_HSK["mm_hy1"] = ["Maomao Chinese 1", "elementary"];
-[[2, "#ECEFE9", "elementary"], [3, "#EBEEEB", "quasi"], [4, "#EBECE9", "intermediate"], [5, "#E8EAE8", "intermediate"], [6, "#E6E7E5", "advanced"]].forEach(([n, tint, lv]) => {
+[[2, "#EAF0EF", "elementary"], [3, "#EBEEF2", "quasi"], [4, "#F4F0E9", "intermediate"], [5, "#F4ECE9", "intermediate"], [6, "#E6E7E5", "advanced"]].forEach(([n, tint, lv]) => {
   const id = "mm_hy" + n;
   MaoMat_BOOKS.push({ id, title: "Maomao Chinese " + n, author: "Школа китайского языка Маомао", lessons: [], locked: !0 });
-  MaoMat_COVERS[id] = "covers/" + id + ".webp?v=8";
+  MaoMat_COVERS[id] = "covers/" + id + ".webp?v=9";
   MaoMat_TINT[id] = tint;
   MaoMat_HSK[id] = ["Maomao Chinese " + n, lv];
 });
@@ -131921,7 +131921,7 @@ function MXShelf({ student }) {
   if (view && view.kind === "w") return H.createElement(MXShelfWB, { id: view.id, isS, n, nav, onBack: () => setView(null) });
   const tile = (kind, b) => { const s2 = st(kind, b), num = MaoMat_label(b).replace(/\D+/g, "");
     return H.createElement("button", { key: kind + b.id, className: "book" + (s2 === "open" ? "" : " lock") + (kind === "w" ? " wbk" : ""), onClick: () => s2 === "open" ? setView({ kind, id: b.id }) : tt(s2 === "soon" ? "Скоро появится" : "Откроет преподаватель") },
-      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=8" : MaoMat_COVERS[b.id], alt: "" })),
+      H.createElement("span", { className: "cov" }, H.createElement("img", { src: kind === "w" ? "covers/" + b.id.replace("hy", "wb") + ".webp?v=9" : MaoMat_COVERS[b.id], alt: "" })),
       H.createElement("b", null, H.createElement("span", null, "Maomao Chinese"), H.createElement("span", null, (kind === "w" ? "Workbook " : "Textbook ") + String(MaoMat_label(b)).replace(/\D+/g, "")))); };
   return H.createElement("div", { className: "matbg", ref: rootRef }, H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),
     true
@@ -131948,7 +131948,7 @@ function MXShelfWB({ id, isS, n, nav, onBack }) {
   const mine = isS ? (wb.data || []).filter((x) => x.studentId === n.child.id) : [];
   const cur = isS ? MXWBcur(n) : null;
   const open = (L, preview) => (MXfs(), nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWBd(L), preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) }));
-  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=8", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
+  return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=9", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
     H.createElement("div", { className: "lessons wbls" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
       return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
@@ -131985,7 +131985,7 @@ function MXMatAccess({ a }) {
   return H.createElement("div", { className: "mxsec" }, H.createElement("div", { className: "hrow" }, H.createElement("h2", null, "Материалы")),
     H.createElement("div", { className: "mxmat" }, books.map((b) => { const rb = (b.lessons || []).some((_, i) => MaoMat_READY[b.id + ":" + (i + 1)]), rw = MXWBready(b.id), ready = rb || rw;
       const rr = MaoMat_reach(r.lessons, a.id, b.id);
-      return H.createElement("div", { key: b.id, className: "mxmat-r" + (ready ? "" : " soon") }, H.createElement("img", { src: MaoMat_COVERS[b.id], alt: "" }),
+      return H.createElement("div", { key: b.id, className: "mxmat-r" + (ready ? "" : " soon") },
         H.createElement("span", { className: "t" }, H.createElement("b", null, "Maomao Chinese " + MaoMat_label(b).replace(/\D+/g, "")), H.createElement("small", null, !ready ? "" : has("books", b.id) || has("workbooks", b.id) ? rr ? "Пройдено уроков: " + rr : "Откроется с первой отметки урока" : "Не выдано")),
         ready ? H.createElement("span", { className: "sw2" }, [["books", "Textbook", rb], ["workbooks", "Workbook", rw]].map(([k, t, ok]) => H.createElement("button", { key: k, className: has(k, b.id) ? "on" : "", disabled: !ok, onClick: async () => { await flip(k, b.id); force((x) => x + 1); } }, t))) : null); })));
 }
@@ -132087,14 +132087,49 @@ function MXFPay() {
             sum ? H.createElement("div", { className: "mxm-row" }, H.createElement("span", null, "Сумма"), H.createElement("span", { className: "r" }, H.createElement("b", null, MX.rub(sum)), H.createElement("button", { className: "cp", onClick: () => copy(String(sum)) }, "Копировать"))) : null) : H.createElement("section", { className: "mxf-note" }, "Преподаватель ещё не указал реквизиты. Спросите в чате, как удобнее оплатить.")) : null,
         mine.length ? H.createElement(H.Fragment, null, H.createElement("div", { className: "mxm-lbl" }, "История"), H.createElement("section", { className: "card mxm-rows" }, mine.slice(0, 10).map((c2) => H.createElement("div", { key: c2.id, className: "mxm-row" }, H.createElement("span", { style: { display: "block" } }, fmtAt(c2), H.createElement("small", { className: "mu" }, lessonWord(c2.count || 0))), H.createElement("span", { className: "r" }, H.createElement("b", null, MX.rub(c2.amount)), H.createElement("span", { className: "stag " + (ST[c2.status] || ST.pending)[1] }, (ST[c2.status] || ST.pending)[0])))))) : null)));
 }
+/* Список месяцев для дохода: от первого урока до текущего (не меньше трёх, не больше 36) */
+function MXmonthList(n, d0) {
+  let first = null;
+  (n.lessons || []).forEach((l) => { if (l && l.date && (!first || l.date < first)) first = l.date; });
+  const cur = new Date(d0.getFullYear(), d0.getMonth(), 1);
+  let a = first ? new Date(+first.slice(0, 4), +first.slice(5, 7) - 1, 1) : new Date(cur.getFullYear(), cur.getMonth() - 2, 1);
+  const lim = new Date(cur.getFullYear(), cur.getMonth() - 35, 1), min3 = new Date(cur.getFullYear(), cur.getMonth() - 2, 1);
+  if (a < lim) a = lim; if (a > min3) a = min3;
+  const out = [];
+  for (let d = new Date(a); d <= cur; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) out.push(d);
+  return out;
+}
+/* Барабан выбора месяца, как в iOS */
+function MXMonthWheel({ list, value, onPick, onClose }) {
+  const IH = 44, ref = H.useRef(null), tm = H.useRef(0);
+  const [cur, setCur] = H.useState(value), [on, setOn] = H.useState(false);
+  H.useLayoutEffect(() => { if (ref.current) ref.current.scrollTop = value * IH; requestAnimationFrame(() => setOn(true)); }, []);
+  const onScroll = () => { const el = ref.current; if (!el) return; const i = Math.max(0, Math.min(list.length - 1, Math.round(el.scrollTop / IH))); if (i !== cur) { setCur(i); try { navigator.vibrate && navigator.vibrate(4); } catch (e) {} } };
+  const close = (fn) => { setOn(false); clearTimeout(tm.current); tm.current = setTimeout(fn, 260); };
+  const label = (m) => MX.MONN[m.getMonth()] + " " + m.getFullYear();
+  return Dc.createPortal(H.createElement("div", { className: "mxwh-bg" + (on ? " on" : ""), onClick: () => close(onClose) },
+    H.createElement("div", { className: "mxwh", onClick: (e) => e.stopPropagation(), role: "dialog", "aria-label": "Выбор месяца" },
+      H.createElement("div", { className: "mxwh-h" },
+        H.createElement("button", { onClick: () => close(onClose) }, "Отмена"),
+        H.createElement("b", null, "Месяц"),
+        H.createElement("button", { className: "ok", onClick: () => close(() => onPick(cur)) }, "Готово")),
+      H.createElement("div", { className: "mxwh-w" },
+        H.createElement("div", { className: "mxwh-band", "aria-hidden": "true" }),
+        H.createElement("div", { ref, className: "mxwh-s no-scrollbar", onScroll },
+          H.createElement("div", { style: { height: IH * 2 } }),
+          list.map((m, i) => { const d = Math.min(3, Math.abs(i - cur)); return H.createElement("div", { key: i, className: "mxwh-i" + (i === cur ? " on" : ""), style: { opacity: [1, .55, .3, .15][d], transform: "perspective(400px) rotateX(" + ((i - cur) * -14) + "deg) scale(" + (1 - d * .04) + ")" }, onClick: () => ref.current && ref.current.scrollTo({ top: i * IH, behavior: "smooth" }) }, label(m)); }),
+          H.createElement("div", { style: { height: IH * 2 } }))))), document.body);
+}
 function MXMIncome() {
   const n = Kt(), t = yt(), d0 = MX.d(t);
-  const months = [-2, -1, 0].map((i) => new Date(d0.getFullYear(), d0.getMonth() + i, 1));
-  const [mi, setMi] = H.useState(2);
+  const months = MXmonthList(n, d0);
+  const [mi, setMi] = H.useState(months.length - 1);
+  const [pick, setPick] = H.useState(false);
+  const cm = mi === months.length - 1;
   const M = months[mi], iso = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
   const ms = iso(M), me0 = iso(new Date(M.getFullYear(), M.getMonth() + 1, 0)), me = me0 < t ? me0 : t;
   const E = ms <= t ? n.earnings(ms, me) : { sum: 0, n: 0, byStudent: {}, waitSum: 0, waitN: 0 };
-  const F = mi === 2 ? n.earnings(t, me0) : null;
+  const F = cm ? n.earnings(t, me0) : null;
   const weeks = [];
   let w = al(ms);
   while (w <= me0) { const a = w, b = st(w, 6), lo = a < ms ? ms : a, hi = b > me ? me : b; weeks.push([a, b, lo <= hi ? n.earnings(lo, hi).sum : 0]); w = st(w, 7); }
@@ -132104,8 +132139,9 @@ function MXMIncome() {
   const lw = (k) => k + " " + MX.plural(k, "урок", "урока", "уроков").replace(/^\d+\s/, "");
   if (MXMoney.hidden) return H.createElement(H.Fragment, null, H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, "Доход")), H.createElement("section", { className: "card mxm-zero" }, H.createElement("b", null, "Суммы скрыты"), H.createElement("button", { className: "btn dark", onClick: () => MXMoney.set(false) }, "Показать")));
   return H.createElement(H.Fragment, null,
-    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, "Доход")),
-    H.createElement("div", { className: "mxm-seg" }, months.map((m, i) => H.createElement("button", { key: i, className: mi === i ? "on" : "", onClick: () => setMi(i) }, MX.MONN[m.getMonth()]))),
+    H.createElement("div", { className: "mxm-top" }, H.createElement("h1", null, "Доход"),
+      H.createElement("button", { className: "mxm-mon", onClick: () => setPick(true), "aria-label": "Выбрать месяц" }, MX.MONN[M.getMonth()], M.getFullYear() !== d0.getFullYear() ? " " + M.getFullYear() : "", H.createElement("svg", { width: 12, height: 12, viewBox: "0 0 12 12", "aria-hidden": "true" }, H.createElement("path", { d: "M2.5 4.5 6 8l3.5-3.5", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" })))),
+    pick ? H.createElement(MXMonthWheel, { list: months, value: mi, onPick: (i) => { setMi(i); setPick(false); }, onClose: () => setPick(false) }) : null,
     H.createElement("section", { className: "mxi-hero" }, H.createElement("span", null, "Получено в ", monP), H.createElement("b", null, MX.rub(E.sum)),
       H.createElement("div", { className: "mxi-two" }, H.createElement("div", null, H.createElement("small", null, "Ждёт оплаты"), H.createElement("em", null, MX.rub(E.waitSum))), H.createElement("div", null, H.createElement("small", null, "Оплаченных уроков"), H.createElement("em", null, E.n)))),
     F ? H.createElement("section", { className: "mxi-fc" }, H.createElement("span", null, "Ещё до конца ", MX.MON[M.getMonth()].replace(/я$/, "я")), H.createElement("b", null, MX.rub(F.aheadSum)), H.createElement("small", null, F.aheadN ? lw(F.aheadN) + " впереди по расписанию" : "уроков до конца месяца нет")) : null,
@@ -132334,7 +132370,7 @@ function MXAccess({ a, parents, onUnlink, onArchive, onDelete }) {
     }
   } }) : null);
 }
-const MXSPIN = "<svg class=\"mxspin mxsprout\" viewBox=\"0 0 100 100\" aria-label=\"\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430\"><path class=\"st\" d=\"M50 90V72\"/><g transform=\"translate(50 72.5) rotate(-52)\"><path class=\"lf l1\" d=\"M0 0Q15 -20 0 -40Q-15 -20 0 0Z\"/></g><g transform=\"translate(50 72.5) rotate(52)\"><path class=\"lf l2\" d=\"M0 0Q15 -20 0 -40Q-15 -20 0 0Z\"/></g><g transform=\"translate(50 72)\"><path class=\"lf l3\" d=\"M-2.3 0C-6.4 -8.5 -7.7 -32 0 -48C7.7 -32 6.4 -8.5 2.3 0Z\"/></g></svg>";
+const MXSPIN = '<div class="mxwm" role="img" aria-label="Загрузка"><b>Maomao Class</b><i></i></div>';
 function MXBoot() {
   return H.createElement("div", { className: "mxboot", dangerouslySetInnerHTML: { __html: MXSPIN } });
 }
@@ -133632,7 +133668,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#fff;color:#272D20}
 .theme-dark .mmx .oldview:has(.mxls){color:#F4F6F1;--ink:#F4F6F1}.theme-dark .mmx .mxls-head h1{color:#F4F6F1}
 .theme-dark .mmx .mxls-card .btn.dark{background:#272D20;color:#fff}.theme-dark .mmx .mxls .btn.red{color:#A9604A}
-</style><script>(function(){var B="65acd30cb5";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796627145";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C2CCB6 0%,#D9E0D1 45%,#E8EDE3 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(23,28,19,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134304,7 +134340,7 @@ html:not(.zz) body .mm-layer .mm-lbar2 .mm-back:not(.mm-showbtn){display:none!im
 .theme-dark .matbg .les.now{background:#48533D!important}
 .theme-dark .matbg .les .wbres{color:#6B8352}.theme-dark .matbg .les .wbres.go{color:#272D20}
 .mxmat{display:flex;flex-direction:column;background:var(--soft);border-radius:20px;padding:4px 18px}
-.mxmat-r{display:flex;align-items:center;gap:14px;min-height:72px}.mxmat-r+.mxmat-r{border-top:1px solid var(--line)}
+.mxmat-r{display:flex;align-items:center;gap:14px;min-height:64px}.mxmat-r+.mxmat-r{border-top:1px solid var(--line)}
 .mxmat-r img{width:38px;height:50px;border-radius:7px;object-fit:cover;flex:0 0 auto}
 .mxmat-r .t{flex:1;min-width:0;display:flex;flex-direction:column}.mxmat-r .t b{font-weight:600;font-size:15.5px}.mxmat-r .t small{font-size:13px;color:var(--mute)}
 .mxmat-r.soon img,.mxmat-r.soon .t{opacity:.45}
@@ -134638,9 +134674,9 @@ html:not(.zz) body .mxm .sgroup .sfield .stzb{flex:none!important;margin:0!impor
 </style></head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F4F6F1}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(23,28,19,.55)}.mm-tsg.on{background:#fff;color:#272D20;font-weight:600}</style>
 <body>
-<div id="root"><div id="mm-boot" class="mxboot"><svg class="mxspin mxsprout" viewBox="0 0 100 100" aria-label="Загрузка"><path class="st" d="M50 90V72"/><g transform="translate(50 72.5) rotate(-52)"><path class="lf l1" d="M0 0Q15 -20 0 -40Q-15 -20 0 0Z"/></g><g transform="translate(50 72.5) rotate(52)"><path class="lf l2" d="M0 0Q15 -20 0 -40Q-15 -20 0 0Z"/></g><g transform="translate(50 72)"><path class="lf l3" d="M-2.3 0C-6.4 -8.5 -7.7 -32 0 -48C7.7 -32 6.4 -8.5 2.3 0Z"/></g></svg></div></div>
+<div id="root"><div id="mm-boot" class="mxboot"><div class="mxwm" role="img" aria-label="Загрузка"><b>Maomao Class</b><i></i></div></div></div>
 <style>.mm-bootlogo{width:56px;height:56px;object-fit:contain;animation:mmBootBlink 1.4s ease-in-out infinite}@keyframes mmBootBlink{0%,100%{opacity:1}50%{opacity:.25}}</style>
-<script>try{if(window.__mmDarkBg){var b=document.getElementById("mm-boot");b.style.background=window.__mmDarkBg;b.firstChild.style.filter="invert(0.9)"}}catch(e){}</script>
+<script>try{if(window.__mmDarkBg){var b=document.getElementById("mm-boot");b.style.background=window.__mmDarkBg;b.classList.add("dk")}}catch(e){}</script>
 
 <style id="mmx-fix-1202">
 .mmx .mxflip{display:inline-flex;transform:scaleX(-1)}
@@ -134860,22 +134896,22 @@ html.theme-dark:not(.zz) body .mm-st-moved{background:#272D20;color:#AEBAA0}
 html.theme-dark:not(.zz) body .mm-st-off{background:#20261B;color:#7D8A6F}
 
 /* учебник: акцент в цвете книги — книга 1 сенча, книга 2 матча */
-html:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq{background:linear-gradient(120deg,#606E43 0%,#7D8E55 100%)!important;box-shadow:0 14px 30px -24px #606E43!important}
-html:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq .mm-num{color:#606E43!important}
-html:not(.zz) body .mm-layer:not(.mm-b2) .mm-chip-z{background:#7D8E55!important;color:#fff!important}
-html:not(.zz) body .mm-layer:not(.mm-b2) .mm-txk,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-kick,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-choice b,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-pm-tag{color:#7D8E55!important}
-html:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-prog>div,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-player-on,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-listen-on{background:#7D8E55!important}
-html:not(.zz) body .mm-layer:not(.mm-b2) .mm-bub-me,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-typing-me{background:#EFF1EB!important}
-html:not(.zz) body .mm-layer.mm-b2 .mm-plq{background:linear-gradient(120deg,#4D613B 0%,#627C4B 100%)!important;box-shadow:0 14px 30px -24px #4D613B!important}
-html:not(.zz) body .mm-layer.mm-b2 .mm-plq .mm-num{color:#4D613B!important}
-html:not(.zz) body .mm-layer.mm-b2 .mm-chip-z{background:#627C4B!important;color:#fff!important}
-html:not(.zz) body .mm-layer.mm-b2 .mm-txk,html:not(.zz) body .mm-layer.mm-b2 .mm-sh-kick,html:not(.zz) body .mm-layer.mm-b2 .mm-choice b,html:not(.zz) body .mm-layer.mm-b2 .mm-pm-tag{color:#627C4B!important}
-html:not(.zz) body .mm-layer.mm-b2 .mm-sh-prog>div,html:not(.zz) body .mm-layer.mm-b2 .mm-player-on,html:not(.zz) body .mm-layer.mm-b2 .mm-listen-on{background:#627C4B!important}
-html:not(.zz) body .mm-layer.mm-b2 .mm-bub-me,html:not(.zz) body .mm-layer.mm-b2 .mm-typing-me{background:#ECEFE9!important}
-html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-txk,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-kick,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-choice b,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-pm-tag{color:#B4BD9C!important}
-html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-txk,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-sh-kick,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-choice b,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-pm-tag{color:#A4B397!important}
-html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-bub-me,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-typing-me{background:#424C2F!important}
-html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-bub-me,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-typing-me{background:#36442B!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq{background:linear-gradient(120deg,#566B3D 0%,#6E8A4E 100%)!important;box-shadow:0 14px 30px -24px #566B3D!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq .mm-num{color:#566B3D!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-chip-z{background:#6E8A4E!important;color:#fff!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-txk,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-kick,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-choice b,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-pm-tag{color:#6E8A4E!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-prog>div,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-player-on,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-listen-on{background:#6E8A4E!important}
+html:not(.zz) body .mm-layer:not(.mm-b2) .mm-bub-me,html:not(.zz) body .mm-layer:not(.mm-b2) .mm-typing-me{background:#EEF1EA!important}
+html:not(.zz) body .mm-layer.mm-b2 .mm-plq{background:linear-gradient(120deg,#3F635C 0%,#4E7F78 100%)!important;box-shadow:0 14px 30px -24px #3F635C!important}
+html:not(.zz) body .mm-layer.mm-b2 .mm-plq .mm-num{color:#3F635C!important}
+html:not(.zz) body .mm-layer.mm-b2 .mm-chip-z{background:#4E7F78!important;color:#fff!important}
+html:not(.zz) body .mm-layer.mm-b2 .mm-txk,html:not(.zz) body .mm-layer.mm-b2 .mm-sh-kick,html:not(.zz) body .mm-layer.mm-b2 .mm-choice b,html:not(.zz) body .mm-layer.mm-b2 .mm-pm-tag{color:#4E7F78!important}
+html:not(.zz) body .mm-layer.mm-b2 .mm-sh-prog>div,html:not(.zz) body .mm-layer.mm-b2 .mm-player-on,html:not(.zz) body .mm-layer.mm-b2 .mm-listen-on{background:#4E7F78!important}
+html:not(.zz) body .mm-layer.mm-b2 .mm-bub-me,html:not(.zz) body .mm-layer.mm-b2 .mm-typing-me{background:#EAF0EF!important}
+html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-txk,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-kick,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-choice b,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-pm-tag{color:#ABBB98!important}
+html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-txk,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-sh-kick,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-choice b,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-pm-tag{color:#98B5B1!important}
+html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-bub-me,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-typing-me{background:#3E4E2E!important}
+html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-bub-me,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-typing-me{background:#304940!important}
 
 /* линия «сейчас» — хвойная, как текущий урок */
 html:not(.zz) body .mmx .nowline b{background:#2C3426!important;color:#EBF0E5!important}
@@ -134912,14 +134948,14 @@ html:not(.theme-dark) .text-black\/40{color:rgba(23,28,19,.55)!important}
 html.theme-dark:not(.zz) body .mmx .tag{background:#2C3426!important;color:#C2CCB6!important}
 
 /* тёмная тема: те же акценты книги (правила с html.theme-dark сильнее старых) */
-html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq{background:linear-gradient(120deg,#606E43 0%,#7D8E55 100%)!important;box-shadow:none!important}
-html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq .mm-num{color:#606E43!important}
-html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-chip-z{background:#7D8E55!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
-html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq{background:linear-gradient(120deg,#4D613B 0%,#627C4B 100%)!important;box-shadow:none!important}
-html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq .mm-num{color:#4D613B!important}
-html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-chip-z{background:#627C4B!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
-html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-prog>div,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-player-on,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-listen-on{background:#7D8E55!important}
-html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-sh-prog>div,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-player-on,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-listen-on{background:#627C4B!important}
+html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq{background:linear-gradient(120deg,#566B3D 0%,#6E8A4E 100%)!important;box-shadow:none!important}
+html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-plq .mm-num{color:#566B3D!important}
+html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-chip-z{background:#6E8A4E!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq{background:linear-gradient(120deg,#3F635C 0%,#4E7F78 100%)!important;box-shadow:none!important}
+html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-plq .mm-num{color:#3F635C!important}
+html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-chip-z{background:#4E7F78!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-sh-prog>div,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-player-on,html.theme-dark:not(.zz) body .mm-layer:not(.mm-b2) .mm-listen-on{background:#6E8A4E!important}
+html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-sh-prog>div,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-player-on,html.theme-dark:not(.zz) body .mm-layer.mm-b2 .mm-listen-on{background:#4E7F78!important}
 /* телефон: главная кнопка в тёмной теме — светлая, как везде; «ждёт оплаты» — ходзича в обеих темах */
 html.theme-dark:not(.zz) body .mxm .mxm-next .mxm-bk{background:#E8EDE3!important;color:#171C13!important}
 html:not(.zz) body .mxm .mxm-les .st{background:#F1EADB!important;color:#86682F!important}
@@ -134937,6 +134973,63 @@ html.theme-dark .app-shell:not(:has(.mmx)) input::placeholder{color:rgba(232,237
 html.theme-dark .app-shell:not(:has(.mmx)) .bg-black{background:#E8EDE3!important;color:#171C13!important}
 html.theme-dark .app-shell:not(:has(.mmx)) img[src^="logo.svg"]{content:url(logo-dark.svg?v=7)}
 
+/* ===== Тёмная тема: чёткая иерархия поверхностей (7 дек, днём) =====
+   фон/меню #0E110B → рабочая область #161A12 → карточки #20251B (рамка #2E3527) → вложенное #2B3224 → активное/наведение #343C2C */
+html.theme-dark .mmx{--dk0:#0E110B;--dk1:#161A12;--dk2:#20251B;--dk2b:#2E3527;--dk3:#2B3224;--dk4:#343C2C;--dkT:#EEF1EA;--dkM:#A3AE96}
+html.theme-dark:not(.zz) body .mmx.mmx-root,html.theme-dark:not(.zz) body .mmx .app{background:var(--dk0)!important;background-image:none!important}
+html.theme-dark:not(.zz) body .mmx .main{background:var(--dk1)!important;box-shadow:inset 0 0 0 1px #1F241A!important}
+html.theme-dark:not(.zz) body .mmx .crumb{background:transparent!important;border-color:var(--dk2b)!important}
+html.theme-dark:not(.zz) body .mmx .card:not(.pcard):not(.mxk-lav):not(.mxfc){background:var(--dk2)!important;border-color:var(--dk2b)!important}
+html.theme-dark:not(.zz) body .mmx .pcard,html.theme-dark:not(.zz) body .mmx .mxk-lav,html.theme-dark:not(.zz) body .mmx .mxstats .st,html.theme-dark:not(.zz) body .mmx .sbox:not(.add),html.theme-dark:not(.zz) body .mmx .mxhw .hw,html.theme-dark:not(.zz) body .mmx .mxbk:not(.add){background:var(--dk2)!important;border-color:var(--dk2b)!important}
+html.theme-dark:not(.zz) body .mmx .pcard.mxfc{background:linear-gradient(135deg,#26301E 0%,#20281A 100%)!important}
+html.theme-dark:not(.zz) body .mmx .mxstats .st.pay,html.theme-dark:not(.zz) body .mmx .pcard.pay,html.theme-dark:not(.zz) body .mmx .mxf-tile.peach{background:linear-gradient(135deg,#352F1F 0%,#2C281B 100%)!important}
+html.theme-dark:not(.zz) body .mmx .empty,html.theme-dark:not(.zz) body .mmx .tag,html.theme-dark:not(.zz) body .mmx .btn.wh,html.theme-dark:not(.zz) body .mmx .chip:not(.on){background:var(--dk3)!important}
+html.theme-dark:not(.zz) body .mmx .btn.wh:hover,html.theme-dark:not(.zz) body .mmx .chip:not(.on):hover{background:var(--dk4)!important}
+html.theme-dark:not(.zz) body .mmx .side .nav.on{background:var(--dk3)!important}
+html.theme-dark:not(.zz) body .mmx .side .nav:not(.on):hover{background:#1A1F15!important}
+html.theme-dark:not(.zz) body .mmx .row,html.theme-dark:not(.zz) body .mmx .lrow{border-color:var(--dk2b)!important}
+html.theme-dark:not(.zz) body .mmx .mute,html.theme-dark:not(.zz) body .mmx .pcard>span{color:var(--dkM)!important}
+html.theme-dark:not(.zz) body .matbg{background:var(--dk2)!important}
+html.theme-dark:not(.zz) body .mmx .pcard[style*="EEE6D3"]{background:linear-gradient(135deg,#362F1E 0%,#2D281A 100%)!important;border-color:#3D3524!important}
+html.theme-dark:not(.zz) body .mmx .pcard[style*="EEE6D3"]>span{color:#C9A25E!important}
+/* Телефон: показ урока только на ПК */
+@media (max-width:1023px){button[aria-label="Показ урока"],.mm-showbtn{display:none!important}}
+/* Доход (телефон): кнопка месяца и барабан выбора, как в iOS */
+.mxm .mxm-mon{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(23,28,19,.06);font:inherit;font-size:15px;font-weight:600;color:#2C3426;cursor:pointer;transition:transform .2s,background .2s}
+.mxm .mxm-mon:active{transform:scale(.96);background:rgba(23,28,19,.1)}
+.theme-dark .mxm .mxm-mon{background:#2B3224;color:#EEF1EA}
+.mxwh-bg{position:fixed;inset:0;z-index:80;background:rgba(14,17,11,0);display:flex;align-items:flex-end;transition:background .26s}
+.mxwh-bg.on{background:rgba(14,17,11,.38)}
+.mxwh{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:6px 0 calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 40px -30px rgba(23,28,19,.5)}
+.mxwh-bg.on .mxwh{transform:none}
+.mxwh-h{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px;border-bottom:1px solid #E8EDE3}
+.mxwh-h b{font-size:16px;font-weight:600;color:#171C13}
+.mxwh-h button{height:44px;padding:0 12px;border:0;background:none;font:inherit;font-size:16px;color:#68765A;cursor:pointer}
+.mxwh-h button.ok{font-weight:600;color:#2C3426}
+.mxwh-w{position:relative;height:220px;margin:8px 16px 0}
+.mxwh-band{position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:#F1F4EC;pointer-events:none}
+.mxwh-s{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+.mxwh-i{height:44px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:20px;color:#171C13;font-variant-numeric:tabular-nums;transition:opacity .15s,transform .15s;cursor:pointer;user-select:none}
+.mxwh-i.on{font-weight:600}
+.theme-dark .mxwh{background:#20251B}
+.theme-dark .mxwh-h{border-color:#2E3527}
+.theme-dark .mxwh-h b,.theme-dark .mxwh-i{color:#EEF1EA}
+.theme-dark .mxwh-h button{color:#A3AE96}.theme-dark .mxwh-h button.ok{color:#EEF1EA}
+.theme-dark .mxwh-band{background:#2B3224}
+
+/* Загрузка: название вместо логотипа (7 дек) */
+.mxwm{display:flex;flex-direction:column;align-items:center;gap:14px}
+.mxwm b{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:30px;letter-spacing:-.02em;color:#171C13;opacity:0;transform:translateY(8px);filter:blur(5px);animation:mxwmIn 1s .1s cubic-bezier(.2,.7,.2,1) forwards}
+.mxwm i{display:block;width:100%;height:1.5px;border-radius:1px;background:#96A388;transform:scaleX(0);animation:mxwmLn 1.6s .4s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes mxwmIn{to{opacity:1;transform:none;filter:none}}
+@keyframes mxwmLn{0%{transform:scaleX(0);transform-origin:left}45%{transform:scaleX(1);transform-origin:left}55%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+@media (min-width:1024px){.mxwm b{font-size:40px}}
+.theme-dark .mxwm b,.mxboot.dk .mxwm b{color:#EEF1EA}
+.theme-dark .mxwm i,.mxboot.dk .mxwm i{background:#68765A}
+@media (prefers-reduced-motion:reduce){.mxwm b{animation:none;opacity:1;transform:none;filter:none}.mxwm i{animation:none;transform:none}}
+/* Логотип скрыт до выбора нового */
+.side .brand b::before,.mmx-wm::before{display:none!important}
+img[src^="logo.svg"],img[src^="logo-dark.svg"]{display:none!important}
 </style>
 </body>
 </html>
