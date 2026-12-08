@@ -126691,10 +126691,10 @@ function MaoMat_lastPos(lessons, studentIds, book) {
   return list.length ? list[list.length - 1] : null;
 }
 /* до какого урока открыта книга ученику */
-function MaoMat_reach(lessons, studentId, book) {
+function MaoMat_reach(lessons, studentId, book, stu) {
   const tb = MaoMat_tb(book);
   const total = tb && tb.lessons ? tb.lessons.length : 0;
-  let r = 0;
+  let r = (stu && stu.upto && +stu.upto[book]) || 0;
   (lessons || []).forEach((l) => {
     if (l.studentId !== studentId || !MaoMat_okLesson(l) || l.pos.book !== book) return;
     r = Math.max(r, l.pos.part === "done" ? l.pos.num + 1 : l.pos.num);
@@ -126726,8 +126726,8 @@ const MaoMat_Check = () => c.jsx("svg", { className: "mm-pcheck", viewBox: "0 0 
 function MaoMat_PosPicker({ pos, setPos, student, lastText }) {
   const [open, setOpen] = H.useState(null);
   const listRef = H.useRef(null);
-  const mine = ((student && student.books) || []).map(MaoMat_tb).filter(Boolean);
-  const rest = MaoMat_seriesSort(MaoMat_withLessons().filter((tb) => !mine.includes(tb)));
+  const mine = ((student && student.books) || []).map(MaoMat_tb).filter((tb) => tb && /^mm_hy/.test(tb.id));
+  const rest = MaoMat_seriesSort(MaoMat_withLessons().filter((tb) => /^mm_hy/.test(tb.id) && !mine.includes(tb)));
   const tb = pos ? MaoMat_tb(pos.book) : null;
   const total = tb && tb.lessons ? tb.lessons.length : 0;
   const cur = tb ? MaoMat_lessonName(tb, pos.num) : null;
@@ -126842,7 +126842,7 @@ function MaoMat_PosBlock({ lesson: n, home }) {
   const tb = MaoMat_tb(p.book);
   const x = MaoMat_lessonName(tb, p.num);
   const L = MaoMat_READY[p.book + ":" + p.num];
-  const allowed = !st || (st.child && (st.child.books || []).includes(p.book) && p.num <= MaoMat_reach(st.lessons, st.child.id, p.book));
+  const allowed = !st || (st.child && (st.child.books || []).includes(p.book) && p.num <= MaoMat_reach(st.lessons, st.child.id, p.book, st.child));
   return c.jsxs(as, {
     className: home ? "mb-2" : void 0,
     children: [
@@ -126905,7 +126905,7 @@ function MaoMat_StudentBooks({ student: a, lessons }) {
       }),
       books.length
         ? books.map((tb) => {
-            const r = MaoMat_reach(lessons, a.id, tb.id);
+            const r = MaoMat_reach(lessons, a.id, tb.id, a);
             const total = tb.lessons ? tb.lessons.length : 0;
             return c.jsxs(
               "div",
@@ -127159,7 +127159,7 @@ function MaoMat_GiveStudents({ tb, onClose }) {
       studs.length
         ? studs.map((s) => {
             const on = sel.includes(s.id);
-            const r = MaoMat_reach(R.lessons, s.id, tb.id);
+            const r = MaoMat_reach(R.lessons, s.id, tb.id, s);
             return c.jsxs(
               "button",
               {
@@ -127194,7 +127194,7 @@ function MaoMat_StudentScreen() {
       className: "mm-screen flex-1 flex flex-col min-h-0",
       children: [c.jsx(va, { title: "Материалы" }), c.jsx(Tr, { children: c.jsx(fi, { title: "Пока пусто", text: "Здесь появятся уроки, когда преподаватель выдаст вам книгу." }) })],
     });
-  const reach = MaoMat_reach(st.lessons, st.child.id, tb.id);
+  const reach = MaoMat_reach(st.lessons, st.child.id, tb.id, st.child);
   const last = MaoMat_lastPos(st.lessons, st.child.id, tb.id);
   const total = tb.lessons ? tb.lessons.length : 0;
   const open = (L) => MaoMat_openLesson(nav, L, !0);
@@ -131441,11 +131441,11 @@ function SmX({ groupKey: gk }) {
     (mats.length || B.recordingUrl) ? H.createElement("div", { className: "mxls-rows" }, mats.map((m, i) => link(m.url, m.name || m.url, "m" + i)), B.recordingUrl ? link(B.recordingUrl, "Запись урока", "rec") : null) : null,
     B.comment ? H.createElement("p", { className: "mxls-txt" }, c.jsx(Xn, { text: B.comment })) : null,
     !hasContent ? H.createElement("div", { className: "sw" }, H.createElement("span", { className: "mute" }, "Не заполнено")) : null);
+  const wbs = act.map((O) => [O, e.studentsById[O.studentId]]).filter(([O, X]) => X && X.wbHw && X.wbHw.g === gk);
   const homework = H.createElement("section", { className: "mxls-card sky" },
-    H.createElement("h2", null, "Домашнее задание", !off && hw.length ? H.createElement("button", { className: "btn wh sm", onClick: () => setDlg("homework") }, "Задать ещё") : null),
-    hw.length ? H.createElement("div", { className: "mxls-rows" }, hw.map((O) => H.createElement("button", { key: O.id, className: "sw mxls-hw", onClick: () => nav.push({ render: () => c.jsx(yx, { hwId: O.id }) }) },
-      H.createElement("span", { className: "mxls-hwt" }, H.createElement("b", null, O.title), single ? null : H.createElement("small", null, e.nameOf(O.studentId))), c.jsx(Sc, { hw: O }))))
-      : H.createElement("div", { className: "sw" }, H.createElement("span", { className: "mute" }, "Не задано"), !off ? H.createElement("button", { className: "btn dark", onClick: () => setDlg("homework") }, "Задать") : null));
+    H.createElement("h2", null, "Домашнее задание", !off && wbs.length ? H.createElement("button", { className: "btn wh sm", onClick: () => setDlg("wb") }, "Изменить") : null),
+    wbs.length ? H.createElement("div", { className: "mxls-rows" }, wbs.map(([O, X]) => H.createElement("div", { key: O.id, className: "sw" }, H.createElement("span", { className: "mxls-hwt" }, H.createElement("b", null, MXwbLabel(X.wbHw.key)), single ? null : H.createElement("small", null, X.name)))))
+      : H.createElement("div", { className: "sw" }, H.createElement("span", { className: "mute" }, "Не задано"), !off ? H.createElement("button", { className: "btn dark", onClick: () => setDlg("wb") }, "Задать") : null));
   const statusCard = off
     ? H.createElement("section", { className: "mxls-card peach" }, H.createElement("div", { className: "sw" },
         H.createElement("span", null, f === "moved" ? "Урок перенесён" + (B.movedTo ? " на " + MX.dl(B.movedTo.date) + ", " + B.movedTo.time : "") : "Урок отменён"),
@@ -131468,7 +131468,7 @@ function SmX({ groupKey: gk }) {
         H.createElement("button", { className: "btn red", onClick: () => setAsk(oneOff ? "delete" : "cancel") }, oneOff ? "Удалить урок" : "Отменить урок")) : null),
     dlg === "series" && series ? c.jsx(TB, { series, onClose: () => setDlg(null) }) : null,
     dlg === "move" ? c.jsx(bm, { occurrence: u, onClose: () => setDlg(null), onDone: nav.pop }) : null,
-    dlg === "edit" ? c.jsx(s5, { occurrence: u, onClose: () => setDlg(null) }) : null,
+    dlg === "edit" ? c.jsx(s5, { occurrence: u, onClose: () => setDlg(null) }) : null, dlg === "wb" ? c.jsx(MXWBAssign, { students: act.map((O) => e.studentsById[O.studentId]).filter(Boolean), groupKey: gk, onClose: () => setDlg(null) }) : null,
     dlg === "homework" ? c.jsx(i5, { occurrence: u, nextDate: nextOcc ? nextOcc.date : null, onClose: () => setDlg(null) }) : null,
     ask ? H.createElement(MXConfirm, {
       title: ask === "cancel" ? "Отменить урок?" : "Удалить урок?",
@@ -131482,13 +131482,41 @@ function SmX({ groupKey: gk }) {
       },
     }) : null);
 }
+/* Домашнее задание = урок тетради (Workbook). Урок подбирается сам по учебнику, можно выбрать другой. */
+function MXwbLabel(key) { const L = MaoMat_READY[key]; if (!L) return ""; const tb = MaoMat_tb(key.split(":")[0]), x = MaoMat_lessonName(tb, +key.split(":")[1]); return "Workbook " + String(MaoMat_label(tb)).replace(/\D+/g, "") + " · " + x.label + (x.label !== "Повторение" && L.titleRu ? " · " + L.titleRu : ""); }
+function MXWBAssign({ students, groupKey, onClose }) {
+  const r = Kt();
+  const books = MaoMat_BOOKS.filter((b) => /^mm_hy/.test(b.id) && MXWBready(b.id));
+  const s0 = students[0] || {};
+  const guess = () => { for (const b of books.slice().reverse()) { const rc = MaoMat_reach(r.lessons, s0.id, b.id, s0); const Ls = MXWBlessons(b.id).filter((L) => +L.key.split(":")[1] <= rc); if (Ls.length) return Ls[Ls.length - 1].key; } const L0 = books[0] && MXWBlessons(books[0].id)[0]; return L0 ? L0.key : null; };
+  const [key, setKey] = H.useState(() => (s0.wbHw && s0.wbHw.g === groupKey && s0.wbHw.key) || guess());
+  const [book, setBook] = H.useState(() => (key || (books[0] && books[0].id + ":1")).split(":")[0]);
+  const [busy, setBusy] = H.useState(false);
+  const done = (k) => (r.workbook || []).find((x) => x.key === k && students.some((st) => st.id === x.studentId));
+  const listRef = H.useRef(null);
+  H.useEffect(() => { const el = listRef.current && listRef.current.querySelector(".on"); el && el.scrollIntoView({ block: "center" }); }, [book]);
+  const go = async () => {
+    if (!key) return; setBusy(true);
+    try {
+      for (const st of students) { const id = key.split(":")[0], p = { wbHw: { key, at: Date.now(), g: groupKey || null } }; if (!(st.workbooks || []).includes(id)) p.workbooks = (st.workbooks || []).concat(id); if (!window.__demo) await ap(st.id, p); Object.assign(st, p); }
+      tt("Задано: " + MXwbLabel(key)); onClose();
+    } catch (e) { tt("Не получилось сохранить"); setBusy(false); }
+  };
+  return c.jsx(so, { title: "Домашнее задание", onClose, footer: c.jsx(ft, { onClick: go, disabled: busy || !key, children: busy ? "Задаём…" : "Задать" }), children: H.createElement("div", { className: "mxwa" },
+    books.length > 1 ? H.createElement("div", { className: "mxwa-bk" }, books.map((b) => H.createElement("button", { key: b.id, type: "button", className: book === b.id ? "on" : "", onClick: () => setBook(b.id) }, "Workbook " + String(MaoMat_label(b)).replace(/\D+/g, "")))) : null,
+    H.createElement("div", { className: "mxwa-l", ref: listRef }, MXWBlessons(book).map((L) => { const pos = +L.key.split(":")[1], x = MaoMat_lessonName(MaoMat_tb(book), pos), d = done(L.key);
+      return H.createElement("button", { key: L.key, type: "button", className: "mxwa-r" + (key === L.key ? " on" : ""), onClick: () => setKey(L.key) },
+        H.createElement("span", { className: "n" }, x.label === "Повторение" ? "复" : x.label.replace("Урок ", "")),
+        H.createElement("span", { className: "t" }, x.label === "Повторение" ? "Повторение" : L.titleRu || x.ru),
+        d ? H.createElement("small", null, d.score + " из " + d.total) : null); }))) });
+}
 function MXLessonBook({ occ, n, onEdit, onHw }) {
   const B = occ.items[0], pos = B.pos && B.pos.book ? B.pos : null, tbk = pos ? MaoMat_tb(pos.book) : null, ln = pos && tbk ? MaoMat_lessonName(tbk, pos.num) : null;
-  const hw = n.homework.filter((h) => h.groupKey === occ.groupKey);
+  const S = n.studentsById[B.studentId] || {}, wk = S.wbHw && S.wbHw.g === occ.groupKey ? S.wbHw.key : null;
   const row = (label, val, btn, fn) => H.createElement("div", { className: "sw" }, H.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, H.createElement("span", { className: "mute s13" }, label), H.createElement("span", { style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, val)), H.createElement("button", { className: "btn sm", style: { flexShrink: 0 }, onClick: fn }, btn));
   return H.createElement(H.Fragment, null,
     row("Урок по учебнику", ln ? tbk.title + " · " + ln.label + (ln.ru ? " · " + ln.ru : "") : "Не выбран", ln ? "Изменить" : "Выбрать", onEdit),
-    row("Домашнее задание", hw.length ? hw.map((h) => h.title).filter(Boolean).join(", ") || "Задано" : "Не задано", hw.length ? "Ещё" : "Задать", onHw));
+    row("Домашнее задание", wk ? MXwbLabel(wk) : "Не задано", wk ? "Изменить" : "Задать", onHw));
 }
 function MXLesson({ occ: o0, onClose }) {
   const n = Kt(), nav = vn();
@@ -131523,7 +131551,7 @@ function MXLesson({ occ: o0, onClose }) {
       clearTimeout(MXLesson.t);
       MXLesson.t = setTimeout(onClose, 350);
     }
-  } }, /* @__PURE__ */ H.createElement("div", { className: "phead" }, /* @__PURE__ */ H.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ H.createElement("span", { className: "tag", style: { background: single ? MX.col(first.studentId) : "#F1F1F1" } }, single ? "\u0418\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u044B\u0439" : "\u0413\u0440\u0443\u043F\u043F\u043E\u0432\u043E\u0439 \xB7 " + occ.items.length), /* @__PURE__ */ H.createElement("h1", { style: { marginTop: 12 } }, single ? n.nameOf(first.studentId) : occ.title), /* @__PURE__ */ H.createElement("span", { className: "mute" }, MX.WDL[MX.wd(occ.date)], ", ", d.getDate(), " ", MX.MON[d.getMonth()], " \xB7 ", occ.time, "\u2013", zi(occ.time, occ.duration || 45)), from ? /* @__PURE__ */ H.createElement("span", { className: "mute s13", style: { display: "block" } }, "\u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0451\u043D \u0441 ", MX.dl(from.movedFrom)) : null), /* @__PURE__ */ H.createElement("button", { className: "iconbtn wh", "aria-label": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", onClick: onClose }, /* @__PURE__ */ H.createElement(MX.Ic, { k: "x" }))), !single ? /* @__PURE__ */ H.createElement("div", { className: "sw", style: { flexWrap: "wrap", justifyContent: "flex-start", gap: 6 } }, occ.items.map((l) => /* @__PURE__ */ H.createElement("span", { key: l.studentId, className: "tag g" }, n.nameOf(l.studentId)))) : null, off ? /* @__PURE__ */ H.createElement("div", { className: "sw" }, /* @__PURE__ */ H.createElement("span", null, st2 === "cancelled" ? "\u0423\u0440\u043E\u043A \u043E\u0442\u043C\u0435\u043D\u0451\u043D" : "\u0423\u0440\u043E\u043A \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0451\u043D" + (moved ? " \u043D\u0430 " + MX.dl(moved.movedTo.date) + ", " + moved.movedTo.time : "")), /* @__PURE__ */ H.createElement("button", { className: "btn wh", disabled: busy, onClick: () => run(() => rb(occ.items, n.lessons), "\u0423\u0440\u043E\u043A \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0451\u043D") }, "\u0412\u0435\u0440\u043D\u0443\u0442\u044C")) : /* @__PURE__ */ H.createElement(H.Fragment, null, single ? /* @__PURE__ */ H.createElement("div", { className: "sw" }, /* @__PURE__ */ H.createElement("span", { style: { display: "flex", alignItems: "center", gap: 8 } }, MX.STATE[st2][1] ? /* @__PURE__ */ H.createElement("i", { className: "dt", style: { background: MX.STATE[st2][1] } }) : null, st2 === "done" ? "\u0411\u044B\u043B \u043D\u0430 \u0443\u0440\u043E\u043A\u0435" : st2 === "missed" ? "\u041F\u0440\u043E\u043F\u0443\u0441\u043A" : "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0443\u0440\u043E\u043A"), /* @__PURE__ */ H.createElement("span", { className: "mk" }, /* @__PURE__ */ H.createElement("button", { className: first.status === "missed" ? "on mbad" : "", disabled: busy, onClick: () => mark("missed") }, "\u041F\u0440\u043E\u043F\u0443\u0441\u043A"), /* @__PURE__ */ H.createElement("button", { className: first.status === "done" ? "on mok" : "", disabled: busy, onClick: () => mark("done") }, "\u0411\u044B\u043B"))) : /* @__PURE__ */ H.createElement("button", { className: "sw", style: { border: 0, width: "100%", textAlign: "left" }, onClick: () => nav.push({ render: () => c.jsx(Sm, { groupKey: occ.groupKey }) }) }, /* @__PURE__ */ H.createElement("span", null, "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0443\u0447\u0435\u043D\u0438\u043A\u043E\u0432"), /* @__PURE__ */ H.createElement(MX.Ic, { k: "chev" })), p.on ? /* @__PURE__ */ H.createElement("div", { className: "sw" }, /* @__PURE__ */ H.createElement("span", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ H.createElement("i", { className: "dt", style: { background: p.all ? "var(--ok)" : "var(--wait)" } }), MX.rub(p.sum)), /* @__PURE__ */ H.createElement("span", { className: "mk" }, /* @__PURE__ */ H.createElement("button", { className: !p.all ? "on" : "", disabled: busy, onClick: () => pay(false) }, "\u0416\u0434\u0451\u0442"), /* @__PURE__ */ H.createElement("button", { className: p.all ? "on mok" : "", disabled: busy, onClick: () => pay(true) }, "\u041E\u043F\u043B\u0430\u0447\u0435\u043D"))) : null, single ? H.createElement(MXLessonBook, { occ, n, onEdit: () => setMode("edit"), onHw: () => setMode("homework") }) : null, occ.meetUrl ? /* @__PURE__ */ H.createElement("a", { className: "sw", href: /^https?:/i.test(occ.meetUrl) ? occ.meetUrl : "https://" + occ.meetUrl, target: "_blank", rel: "noopener" }, /* @__PURE__ */ H.createElement("span", { style: { display: "flex", alignItems: "center", gap: 10 } }, "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0443\u0440\u043E\u043A"), /* @__PURE__ */ H.createElement(MX.Ic, { k: "chev" })) : null, mode === "move" ? /* @__PURE__ */ H.createElement("div", { className: "sw", style: { flexDirection: "column", alignItems: "stretch", gap: 10 } }, /* @__PURE__ */ H.createElement("div", { className: "f2" }, /* @__PURE__ */ H.createElement("label", { className: "f" }, "\u041D\u043E\u0432\u0430\u044F \u0434\u0430\u0442\u0430", /* @__PURE__ */ H.createElement("input", { className: "in wbg", type: "date", value: mv.date, onChange: (e) => setMv({ ...mv, date: e.target.value }) })), /* @__PURE__ */ H.createElement("label", { className: "f" }, "\u0412\u0440\u0435\u043C\u044F", /* @__PURE__ */ H.createElement("input", { className: "in wbg", type: "time", step: "300", value: mv.time, onChange: (e) => setMv({ ...mv, time: e.target.value }) }))), /* @__PURE__ */ H.createElement("div", { style: { display: "flex", gap: 8, justifyContent: "flex-end" } }, /* @__PURE__ */ H.createElement("button", { className: "btn wh", onClick: () => setMode(null) }, "\u041E\u0442\u043C\u0435\u043D\u0430"), /* @__PURE__ */ H.createElement("button", { className: "btn dark", disabled: busy || !mv.date || !mv.time, onClick: () => run(() => tb(occ.items.filter((l) => l.status !== "moved"), mv.date, mv.time), "\u0423\u0440\u043E\u043A \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0451\u043D").then(onClose) }, "\u041F\u0435\u0440\u0435\u043D\u0435\u0441\u0442\u0438"))) : null, mode === "cancel" || mode === "delete" ? /* @__PURE__ */ H.createElement(MXConfirm, { title: mode === "cancel" ? "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0440\u043E\u043A?" : "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443\u0440\u043E\u043A?", message: mode === "cancel" ? "\u0423\u0440\u043E\u043A \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0432 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0438 \u0441 \u043F\u043E\u043C\u0435\u0442\u043A\u043E\u0439 \xAB\u041E\u0442\u043C\u0435\u043D\u0451\u043D\xBB. \u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0435\u0433\u043E \u043C\u043E\u0436\u043D\u043E \u0432 \u043B\u044E\u0431\u043E\u0439 \u043C\u043E\u043C\u0435\u043D\u0442." : "\u0420\u0430\u0437\u043E\u0432\u044B\u0439 \u0443\u0440\u043E\u043A \u0438\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0438\u0437 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044F.", who: single ? n.nameOf(first.studentId) : occ.title, whoSub: MX.WDL[MX.wd(occ.date)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] + " \xB7 " + occ.time + "\u2013" + zi(occ.time, occ.duration || 45), destructive: true, busy, cancelLabel: "\u041D\u0430\u0437\u0430\u0434", confirmLabel: mode === "cancel" ? "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0440\u043E\u043A" : "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", onCancel: () => setMode(null), onConfirm: () => run(() => mode === "cancel" ? nb(occ.items.filter((l) => l.status !== "moved")) : sb(occ.items.filter((l) => !l.virtual)), mode === "cancel" ? "\u0423\u0440\u043E\u043A \u043E\u0442\u043C\u0435\u043D\u0451\u043D" : "\u0423\u0440\u043E\u043A \u0443\u0434\u0430\u043B\u0451\u043D").then(onClose) }) : null), mode === "edit" ? c.jsx(s5, { occurrence: occ, onClose: () => setMode(null) }) : null, mode === "homework" ? c.jsx(i5, { occurrence: occ, nextDate: null, onClose: () => setMode(null) }) : null, /* @__PURE__ */ H.createElement("div", { className: "acts" }, /* @__PURE__ */ H.createElement("button", { className: "srow", onClick: () => {
+  } }, /* @__PURE__ */ H.createElement("div", { className: "phead" }, /* @__PURE__ */ H.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ H.createElement("span", { className: "tag", style: { background: single ? MX.col(first.studentId) : "#F1F1F1" } }, single ? "\u0418\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u044B\u0439" : "\u0413\u0440\u0443\u043F\u043F\u043E\u0432\u043E\u0439 \xB7 " + occ.items.length), /* @__PURE__ */ H.createElement("h1", { style: { marginTop: 12 } }, single ? n.nameOf(first.studentId) : occ.title), /* @__PURE__ */ H.createElement("span", { className: "mute" }, MX.WDL[MX.wd(occ.date)], ", ", d.getDate(), " ", MX.MON[d.getMonth()], " \xB7 ", occ.time, "\u2013", zi(occ.time, occ.duration || 45)), from ? /* @__PURE__ */ H.createElement("span", { className: "mute s13", style: { display: "block" } }, "\u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0451\u043D \u0441 ", MX.dl(from.movedFrom)) : null), /* @__PURE__ */ H.createElement("button", { className: "iconbtn wh", "aria-label": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", onClick: onClose }, /* @__PURE__ */ H.createElement(MX.Ic, { k: "x" }))), !single ? /* @__PURE__ */ H.createElement("div", { className: "sw", style: { flexWrap: "wrap", justifyContent: "flex-start", gap: 6 } }, occ.items.map((l) => /* @__PURE__ */ H.createElement("span", { key: l.studentId, className: "tag g" }, n.nameOf(l.studentId)))) : null, off ? /* @__PURE__ */ H.createElement("div", { className: "sw" }, /* @__PURE__ */ H.createElement("span", null, st2 === "cancelled" ? "\u0423\u0440\u043E\u043A \u043E\u0442\u043C\u0435\u043D\u0451\u043D" : "\u0423\u0440\u043E\u043A \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0451\u043D" + (moved ? " \u043D\u0430 " + MX.dl(moved.movedTo.date) + ", " + moved.movedTo.time : "")), /* @__PURE__ */ H.createElement("button", { className: "btn wh", disabled: busy, onClick: () => run(() => rb(occ.items, n.lessons), "\u0423\u0440\u043E\u043A \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0451\u043D") }, "\u0412\u0435\u0440\u043D\u0443\u0442\u044C")) : /* @__PURE__ */ H.createElement(H.Fragment, null, single ? /* @__PURE__ */ H.createElement("div", { className: "sw" }, /* @__PURE__ */ H.createElement("span", { style: { display: "flex", alignItems: "center", gap: 8 } }, MX.STATE[st2][1] ? /* @__PURE__ */ H.createElement("i", { className: "dt", style: { background: MX.STATE[st2][1] } }) : null, st2 === "done" ? "\u0411\u044B\u043B \u043D\u0430 \u0443\u0440\u043E\u043A\u0435" : st2 === "missed" ? "\u041F\u0440\u043E\u043F\u0443\u0441\u043A" : "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0443\u0440\u043E\u043A"), /* @__PURE__ */ H.createElement("span", { className: "mk" }, /* @__PURE__ */ H.createElement("button", { className: first.status === "missed" ? "on mbad" : "", disabled: busy, onClick: () => mark("missed") }, "\u041F\u0440\u043E\u043F\u0443\u0441\u043A"), /* @__PURE__ */ H.createElement("button", { className: first.status === "done" ? "on mok" : "", disabled: busy, onClick: () => mark("done") }, "\u0411\u044B\u043B"))) : /* @__PURE__ */ H.createElement("button", { className: "sw", style: { border: 0, width: "100%", textAlign: "left" }, onClick: () => nav.push({ render: () => c.jsx(Sm, { groupKey: occ.groupKey }) }) }, /* @__PURE__ */ H.createElement("span", null, "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0443\u0447\u0435\u043D\u0438\u043A\u043E\u0432"), /* @__PURE__ */ H.createElement(MX.Ic, { k: "chev" })), p.on ? /* @__PURE__ */ H.createElement("div", { className: "sw" }, /* @__PURE__ */ H.createElement("span", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ H.createElement("i", { className: "dt", style: { background: p.all ? "var(--ok)" : "var(--wait)" } }), MX.rub(p.sum)), /* @__PURE__ */ H.createElement("span", { className: "mk" }, /* @__PURE__ */ H.createElement("button", { className: !p.all ? "on" : "", disabled: busy, onClick: () => pay(false) }, "\u0416\u0434\u0451\u0442"), /* @__PURE__ */ H.createElement("button", { className: p.all ? "on mok" : "", disabled: busy, onClick: () => pay(true) }, "\u041E\u043F\u043B\u0430\u0447\u0435\u043D"))) : null, single ? H.createElement(MXLessonBook, { occ, n, onEdit: () => setMode("edit"), onHw: () => setMode("homework") }) : null, occ.meetUrl ? /* @__PURE__ */ H.createElement("a", { className: "sw", href: /^https?:/i.test(occ.meetUrl) ? occ.meetUrl : "https://" + occ.meetUrl, target: "_blank", rel: "noopener" }, /* @__PURE__ */ H.createElement("span", { style: { display: "flex", alignItems: "center", gap: 10 } }, "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0443\u0440\u043E\u043A"), /* @__PURE__ */ H.createElement(MX.Ic, { k: "chev" })) : null, mode === "move" ? /* @__PURE__ */ H.createElement("div", { className: "sw", style: { flexDirection: "column", alignItems: "stretch", gap: 10 } }, /* @__PURE__ */ H.createElement("div", { className: "f2" }, /* @__PURE__ */ H.createElement("label", { className: "f" }, "\u041D\u043E\u0432\u0430\u044F \u0434\u0430\u0442\u0430", /* @__PURE__ */ H.createElement("input", { className: "in wbg", type: "date", value: mv.date, onChange: (e) => setMv({ ...mv, date: e.target.value }) })), /* @__PURE__ */ H.createElement("label", { className: "f" }, "\u0412\u0440\u0435\u043C\u044F", /* @__PURE__ */ H.createElement("input", { className: "in wbg", type: "time", step: "300", value: mv.time, onChange: (e) => setMv({ ...mv, time: e.target.value }) }))), /* @__PURE__ */ H.createElement("div", { style: { display: "flex", gap: 8, justifyContent: "flex-end" } }, /* @__PURE__ */ H.createElement("button", { className: "btn wh", onClick: () => setMode(null) }, "\u041E\u0442\u043C\u0435\u043D\u0430"), /* @__PURE__ */ H.createElement("button", { className: "btn dark", disabled: busy || !mv.date || !mv.time, onClick: () => run(() => tb(occ.items.filter((l) => l.status !== "moved"), mv.date, mv.time), "\u0423\u0440\u043E\u043A \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0451\u043D").then(onClose) }, "\u041F\u0435\u0440\u0435\u043D\u0435\u0441\u0442\u0438"))) : null, mode === "cancel" || mode === "delete" ? /* @__PURE__ */ H.createElement(MXConfirm, { title: mode === "cancel" ? "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0440\u043E\u043A?" : "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443\u0440\u043E\u043A?", message: mode === "cancel" ? "\u0423\u0440\u043E\u043A \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0432 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0438 \u0441 \u043F\u043E\u043C\u0435\u0442\u043A\u043E\u0439 \xAB\u041E\u0442\u043C\u0435\u043D\u0451\u043D\xBB. \u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0435\u0433\u043E \u043C\u043E\u0436\u043D\u043E \u0432 \u043B\u044E\u0431\u043E\u0439 \u043C\u043E\u043C\u0435\u043D\u0442." : "\u0420\u0430\u0437\u043E\u0432\u044B\u0439 \u0443\u0440\u043E\u043A \u0438\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0438\u0437 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044F.", who: single ? n.nameOf(first.studentId) : occ.title, whoSub: MX.WDL[MX.wd(occ.date)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] + " \xB7 " + occ.time + "\u2013" + zi(occ.time, occ.duration || 45), destructive: true, busy, cancelLabel: "\u041D\u0430\u0437\u0430\u0434", confirmLabel: mode === "cancel" ? "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0440\u043E\u043A" : "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", onCancel: () => setMode(null), onConfirm: () => run(() => mode === "cancel" ? nb(occ.items.filter((l) => l.status !== "moved")) : sb(occ.items.filter((l) => !l.virtual)), mode === "cancel" ? "\u0423\u0440\u043E\u043A \u043E\u0442\u043C\u0435\u043D\u0451\u043D" : "\u0423\u0440\u043E\u043A \u0443\u0434\u0430\u043B\u0451\u043D").then(onClose) }) : null), mode === "edit" ? c.jsx(s5, { occurrence: occ, onClose: () => setMode(null) }) : null, mode === "homework" ? c.jsx(MXWBAssign, { students: occ.items.map((l) => n.studentsById[l.studentId]).filter(Boolean), groupKey: occ.groupKey, onClose: () => setMode(null) }) : null, /* @__PURE__ */ H.createElement("div", { className: "acts" }, /* @__PURE__ */ H.createElement("button", { className: "srow", onClick: () => {
     onClose();
     nav.push({ render: () => c.jsx(Sm, { groupKey: occ.groupKey }) });
   } }, /* @__PURE__ */ H.createElement("span", null, "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0443\u0440\u043E\u043A")), !off ? /* @__PURE__ */ H.createElement("button", { className: "srow", onClick: () => setMode("move") }, /* @__PURE__ */ H.createElement("span", null, "\u041F\u0435\u0440\u0435\u043D\u0435\u0441\u0442\u0438 \u0443\u0440\u043E\u043A")) : null, !off ? /* @__PURE__ */ H.createElement("button", { className: "srow red", onClick: () => setMode(oneOff ? "delete" : "cancel") }, /* @__PURE__ */ H.createElement("span", null, oneOff ? "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443\u0440\u043E\u043A" : "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0440\u043E\u043A")) : null)));
@@ -132061,6 +132089,14 @@ function MXattOf(n, id) { return (n.toCheck || []).filter((h) => h.studentId ===
 function MXattAll(n) { return (n.activeStudents || []).reduce((a, s2) => a + MXattOf(n, s2.id), 0); }
 function MXWBcur(n) {
   const W = (n.child && n.child.workbooks) || [];
+  const hw = n.child && n.child.wbHw, HL = hw && hw.key ? MaoMat_READY[hw.key] : null;
+  if (HL && W.includes(hw.key.split(":")[0]) && MXWBd(HL)) return { L: HL, d: MXWBd(HL), key: HL.key, hw: true };
+  for (const id of ["mm_hy2", "mm_hy1"]) {
+    if (!W.includes(id)) continue;
+    const rc = MaoMat_reach(n.lessons, n.child && n.child.id, id, n.child);
+    const Ls = MXWBlessons(id).filter((L) => +L.key.split(":")[1] <= rc);
+    if (Ls.length) { const L = Ls[Ls.length - 1]; return { L, d: MXWBd(L), key: L.key }; }
+  }
   for (const id of ["mm_hy2", "mm_hy1"]) {
     if (!W.includes(id)) continue;
     const last = MaoMat_lastPos(n.lessons, n.child && n.child.id, id);
@@ -132137,7 +132173,7 @@ function MXShelf({ student }) {
          H.createElement("div", { key: "l2", className: "shlbl" }, "Тетради"), H.createElement("div", { key: "s2", className: "shelf" }, books.map((b) => tile("w", b)))]);
 }
 function MXShelfBook({ tb, isS, n, nav, onBack }) {
-  const u = MaoMat_UNITS[tb.id], reach = isS ? MaoMat_reach(n.lessons, n.child.id, tb.id) : 1e9;
+  const u = MaoMat_UNITS[tb.id], reach = isS ? MaoMat_reach(n.lessons, n.child.id, tb.id, n.child) : 1e9;
   let k = 0; const nums = (tb.lessons || []).map((l) => /^Повторение/.test(l[1] || "") ? 0 : ++k);
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[tb.id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("b", tb))),
     H.createElement("div", { className: "lessons" }, nums.map((num, i) => { const l = tb.lessons[i], L = MaoMat_READY[tb.id + ":" + (i + 1)], rev = !num || u && u.review && u.review(i + 1), ok = !!L && i + 1 <= reach;
@@ -132152,9 +132188,10 @@ function MXShelfWB({ id, isS, n, nav, onBack }) {
   const [, force] = H.useState(0);
   const mine = isS ? (wb.data || []).filter((x) => x.studentId === n.child.id) : [];
   const cur = isS ? MXWBcur(n) : null;
+  const wbReach = isS ? MaoMat_reach(n.lessons, n.child.id, id, n.child) : 1e9;
   const open = (L, preview) => (MXfs(), nav.push({ render: () => H.createElement(MXWBLesson, { L, d: MXWBd(L), preview, onBack: () => { nav.pop(); force((x) => x + 1); }, onSubmit: (res) => MXWBsubmit(n, L, res) }) }));
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: "covers/" + id.replace("hy", "wb") + ".webp?v=10", alt: "", className: "bcov" }), H.createElement("h1", null, MXname("w", tb))),
-    H.createElement("div", { className: "lessons wbls" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now;
+    H.createElement("div", { className: "lessons wbls" }, Ls.map((L) => { const done = mine.find((x) => x.key === L.key), now = cur && cur.key === L.key && !done, ok = !isS || now || (!done && wbReach >= +L.key.split(":")[1]);
       return H.createElement("button", { key: L.key, className: "les" + (ok || done ? "" : " shut") + (now ? " now" : ""), disabled: !ok && !done, onClick: () => ok ? open(L, !isS) : done ? tt("Сдано: " + done.score + " из " + done.total) : null }, H.createElement("span", { className: "wbt" }, L.titleRu, done ? H.createElement("small", { className: "wbres" }, done.score + " из " + done.total) : now ? H.createElement("small", { className: "wbres go" }, "Выполнить") : null), H.createElement("span", { className: "nb" }, L.num)); })));
 }
 function MXWBTeacher({ r, id }) {
@@ -132184,15 +132221,20 @@ function MXWBDetailIn({ x }) {
 function MXMatAccess({ a }) {
   const books = MaoMat_BOOKS.filter((b) => /^mm_hy/.test(b.id));
   const r = Kt();
-  const has = (k, id) => (a[k] || []).includes(id);
-  const flip = async (k, id) => { const cur = a[k] || [], next = cur.includes(id) ? cur.filter((x) => x !== id) : cur.concat(id); try { if (window.__demo) { a[k] = next; tt("Сохранено"); return; } await ap(a.id, { [k]: next }); } catch (e) { tt("Не получилось сохранить"); } };
   const [, force] = H.useState(0);
+  const has = (k, id) => (a[k] || []).includes(id);
+  const save = async (patch) => { try { if (window.__demo) { Object.assign(a, patch); tt("Сохранено"); return; } await ap(a.id, patch); Object.assign(a, patch); } catch (e) { tt("Не получилось сохранить"); } force((x) => x + 1); };
+  const flip = (k, id) => { const cur = a[k] || []; return save({ [k]: cur.includes(id) ? cur.filter((x) => x !== id) : cur.concat(id) }); };
+  const setUpto = (b, v) => { const up = { ...(a.upto || {}) }; v ? up[b.id] = v : delete up[b.id]; const p = { upto: up }; if (v) { if (!has("books", b.id)) p.books = (a.books || []).concat(b.id); if (MXWBready(b.id) && !has("workbooks", b.id)) p.workbooks = (a.workbooks || []).concat(b.id); } return save(p); };
   return H.createElement("div", { className: "mxsec" }, H.createElement("div", { className: "hrow" }, H.createElement("h2", null, "Материалы")),
     H.createElement("div", { className: "mxmat" }, books.map((b) => { const rb = (b.lessons || []).some((_, i) => MaoMat_READY[b.id + ":" + (i + 1)]), rw = MXWBready(b.id), ready = rb || rw;
-      const rr = MaoMat_reach(r.lessons, a.id, b.id);
+      const rr = MaoMat_reach(r.lessons, a.id, b.id, a), up = +((a.upto || {})[b.id] || 0);
+      const opts = (b.lessons || []).map((l, i) => { const x = MaoMat_lessonName(b, i + 1); return [i + 1, x.label + (x.ru && x.label !== "Повторение" ? " · " + x.ru : x.label === "Повторение" ? " · " + String(x.ru).replace(/^Повторение\s*·\s*/, "") : "")]; });
       return H.createElement("div", { key: b.id, className: "mxmat-r" + (ready ? "" : " soon") },
-        H.createElement("span", { className: "t" }, H.createElement("b", null, "Maomao Chinese " + MaoMat_label(b).replace(/\D+/g, "")), H.createElement("small", null, !ready ? "" : has("books", b.id) || has("workbooks", b.id) ? rr ? "Пройдено уроков: " + rr : "Откроется с первой отметки урока" : "Не выдано")),
-        ready ? H.createElement("span", { className: "sw2" }, [["books", "Textbook", rb], ["workbooks", "Workbook", rw]].map(([k, t, ok]) => H.createElement("button", { key: k, className: has(k, b.id) ? "on" : "", disabled: !ok, onClick: async () => { await flip(k, b.id); force((x) => x + 1); } }, t))) : null); })));
+        H.createElement("span", { className: "t" }, H.createElement("b", null, "Maomao Chinese " + MaoMat_label(b).replace(/\D+/g, "")), H.createElement("small", null, !ready ? "" : has("books", b.id) || has("workbooks", b.id) ? rr ? "Открыто до: " + MaoMat_lessonName(b, rr).label : "Уроки ещё не открыты" : "Не выдано")),
+        ready ? H.createElement("span", { className: "sw2" },
+          H.createElement("label", { className: "mxupto" }, H.createElement("select", { value: up || 0, onChange: (e) => setUpto(b, +e.target.value) }, H.createElement("option", { value: 0 }, "Открыть до урока…"), opts.map(([v, t]) => H.createElement("option", { key: v, value: v }, t)))),
+          [["books", "Textbook", rb], ["workbooks", "Workbook", rw]].map(([k, t, ok]) => H.createElement("button", { key: k, className: has(k, b.id) ? "on" : "", disabled: !ok, onClick: () => flip(k, b.id) }, t))) : null); })));
 }
 function MXFLesson({ o }) {
   const n = bs(), nav = vn(), t = yt();
@@ -133873,7 +133915,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1796731013";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796733841";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -135165,6 +135207,20 @@ html body .mmx:not(.mxm) .main>.view{padding-top:14px!important}
 html body .mxlogo path.s{display:none!important}
 html body .mmx .mxf-pay .col{border:0!important}
 html body .mmx:not(.mxm) .mxf-pay>.col:first-child:not(:has(.mxm-lbl)){padding-top:var(--mxpl,32px)}
+html body .mm-dlg{background:linear-gradient(165deg,#D4E1E3 0%,#E3EBED 45%,#F1F3F5 100%)!important}
+html body .mxwa{display:flex;flex-direction:column;gap:12px}
+html body .mxwa-bk{display:flex;gap:6px;padding:3px;border-radius:16px;background:rgba(255,255,255,.55)}
+html body .mxwa-bk button{flex:1;height:36px;border-radius:13px;font-size:14px;color:rgba(26,26,26,.6)}
+html body .mxwa-bk button.on{background:#FFFFFF;color:#1A1A1A;font-weight:600}
+html body .mxwa-l{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,420px);overflow-y:auto;scrollbar-width:none}
+html body .mxwa-l::-webkit-scrollbar{display:none}
+html body .mxwa-r{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 14px 8px 8px;border-radius:16px;background:#FFFFFF;text-align:left;border:1.5px solid transparent}
+html body .mxwa-r .n{width:34px;height:34px;flex-shrink:0;border-radius:11px;background:#F1F3F5;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#606060}
+html body .mxwa-r .t{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .mxwa-r small{font-size:12.5px;color:#3E9A6B;white-space:nowrap}
+html body .mxwa-r.on{border-color:#3E9A6B}
+html body .mxwa-r.on .n{background:#3E9A6B;color:#FFFFFF}
+html body .mxupto select{appearance:none;-webkit-appearance:none;height:34px;padding:0 30px 0 14px;border-radius:999px;border:0;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23606060' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;font:500 13.5px Inter,system-ui,sans-serif;color:#2A2A2A;max-width:240px;text-overflow:ellipsis;cursor:pointer}
 </style>
 <body>
 <div id="root"><div id="mm-boot" class="mxboot"><div class="mxlogo" role="img" aria-label="Загрузка"><svg viewBox="-12 -12 1387 705" aria-hidden="true"><defs><linearGradient id="mmRb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7CCBA2"/><stop offset=".2" stop-color="#7FB6E8"/><stop offset=".4" stop-color="#A99BEB"/><stop offset=".6" stop-color="#F29AAA"/><stop offset=".8" stop-color="#F2B97C"/><stop offset="1" stop-color="#E3C86A"/></linearGradient></defs><path class="f" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/><path class="s" fill="url(#mmRb)" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/></svg></div><div class="mxcopy">© 2026 Maomao Class</div></div></div>
