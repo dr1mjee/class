@@ -4115,7 +4115,7 @@ function MaoMat_Player({ clip, k }) {
 }
 /* задание на слух без общей записи: фразы задания по очереди (озвучка Maomao Chinese) */
 function MaoMat_taskSeq(t) {
-  if (Array.isArray(t.script)) return t.script.map((x) => (Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean);
+  if (Array.isArray(t.script)) return t.script.map((x) => (Array.isArray(x) ? (x.length > 1 && x[0] ? x[0] + "\u2063" + x[x.length - 1] : x[x.length - 1]) : x)).filter(Boolean);
   return (t.items || []).map((x) => x.script).filter(Boolean);
 }
 let MaoMat_seqRun = 0;
@@ -4170,8 +4170,8 @@ function MaoMat_AudioBtn({ clip, k, label, small }) {
 }
 /* ---------- Озвучка Maomao Chinese (mp3, audio/mm) ---------- */
 let MM_MAP = null, MM_P = null;
-function MM_load() { if (!MM_P) MM_P = fetch("audio/mm/map.json?v=2").then((r) => r.json()).then((m) => (MM_MAP = m)).catch(() => (MM_MAP = {})); return MM_P; }
-function MM_file(t) { if (!MM_MAP) return null; const k = MaoMat_clipKey(String(t || "").replace(/=[A-Za-z\u00C0-\u024F]+/g, "")); const f = k && MM_MAP[k]; return f ? "audio/mm/" + f + ".mp3" : null; }
+function MM_load() { if (!MM_P) MM_P = fetch("audio/mm/map.json?v=3").then((r) => r.json()).then((m) => (MM_MAP = m)).catch(() => (MM_MAP = {})); return MM_P; }
+function MM_file(t, who) { if (!MM_MAP) return null; const k = MaoMat_clipKey(String(t || "").replace(/=[A-Za-z\u00C0-\u024F]+/g, "")); const f = k && ((who && MM_MAP[who + "|" + k]) || MM_MAP[k]); return f ? "audio/mm/" + f + ".mp3" : null; }
 try { MM_load(); } catch (e) {}
 /* Общий звук урока: кнопка-динамик в шапке урока (7 дек) */
 const MaoMat_HIDE_LISTEN = true;
@@ -4187,8 +4187,10 @@ function MMSoundBtn() {
       m ? c.jsx("path", { d: "M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8" }) : c.jsxs(c.Fragment, { children: [c.jsx("path", { d: "M15.2 9a4 4 0 0 1 0 6" }), c.jsx("path", { d: "M17.7 6.5a7.5 7.5 0 0 1 0 11" })] })] }) });
 }
 function MaoMat_speak(text, key, onEnd) {
+  let who = null;
+  if (typeof text === "string" && text.indexOf("\u2063") > 0) { const p = text.split("\u2063"); who = p[0]; text = p.slice(1).join(""); }
   if (MaoMat_muted()) { onEnd && setTimeout(onEnd, 0); return; }
-  const mmf = MM_file(text);
+  const mmf = MM_file(text, who);
   if (mmf && !MaoMat_clipFor(text)) return MaoMat_playClip([mmf, 0, 0], key || text, onEnd);
   const clip = MaoMat_clipFor(text);
   if (clip) return MaoMat_playClip(clip, key || text, onEnd);
@@ -127880,7 +127882,7 @@ function MaoMat_Present({ L, onClose }) {
     if (!s) return;
     if (s.t === "word") MaoMat_speak(s.w.h, "pr:w");
     else if ((s.t === "gram" || s.t === "colloc") && s.ex) MaoMat_speak(s.ex[3] || s.ex[0], "pr:g");
-    else if (s.t === "line") MaoMat_speak(MaoMat_said(s.tx.lines[s.li][1]), "pr:l");
+    else if (s.t === "line") MaoMat_speak((s.tx.lines[s.li][0] ? s.tx.lines[s.li][0] + "\u2063" : "") + MaoMat_said(s.tx.lines[s.li][1]), "pr:l");
     else if (s.t === "task" && s.tk.audio) MaoMat_audioBusy() ? (MaoMat_seqRun++, MaoMat_stop()) : s.tk.audio[0] === "silence" ? MaoMat_seqPlay(MaoMat_taskSeq(s.tk), "p:" + s.tk.id) : MaoMat_playClip(s.tk.audio, "p:" + s.tk.id);
   };
   H.useEffect(() => {
@@ -130098,7 +130100,7 @@ function MaoMat_Texts({ L, R, onWord }) {
         setPlaying(null);
         return;
       }
-      MaoMat_speak(say(lines[i]), "l:" + lines[i].id, () => setTimeout(() => step(i + 1), 350));
+      MaoMat_speak((lines[i].name ? lines[i].name + "\u2063" : "") + say(lines[i]), "l:" + lines[i].id, () => setTimeout(() => step(i + 1), 350));
     };
     step(0);
   };
@@ -133723,7 +133725,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1796703538";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796703801";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
