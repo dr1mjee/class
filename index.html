@@ -132172,12 +132172,19 @@ function MXShelf({ student }) {
       : [H.createElement("div", { key: "l1", className: "shlbl" }, "Учебники"), H.createElement("div", { key: "s1", className: "shelf" }, books.map((b) => tile("b", b))),
          H.createElement("div", { key: "l2", className: "shlbl" }, "Тетради"), H.createElement("div", { key: "s2", className: "shelf" }, books.map((b) => tile("w", b)))]);
 }
+/* текущий урок ученика по книге: последняя отметка в расписании, иначе последний открытый */
+function MXcurLesson(n, book) {
+  if (!n.child) return 0;
+  const lp = MaoMat_lastPos(n.lessons, n.child.id, book);
+  return lp ? lp.pos.num : MaoMat_reach(n.lessons, n.child.id, book, n.child);
+}
 function MXShelfBook({ tb, isS, n, nav, onBack }) {
   const u = MaoMat_UNITS[tb.id], reach = isS ? MaoMat_reach(n.lessons, n.child.id, tb.id, n.child) : 1e9;
+  const curN = isS ? MXcurLesson(n, tb.id) : 0;
   let k = 0; const nums = (tb.lessons || []).map((l) => /^Повторение/.test(l[1] || "") ? 0 : ++k);
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[tb.id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("b", tb))),
     H.createElement("div", { className: "lessons" }, nums.map((num, i) => { const l = tb.lessons[i], L = MaoMat_READY[tb.id + ":" + (i + 1)], rev = !num || u && u.review && u.review(i + 1), ok = !!L && i + 1 <= reach;
-      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut") + (rev ? " rvc" : ""), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev ? H.createElement("span", { className: "rvt" }, H.createElement("b", null, "Повторение"), H.createElement("small", null, String(l[1] || "").replace(/^Повторение\s*·\s*/, ""))) : (l[1] || l[0]), H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
+      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut") + (rev ? " rvc" : "") + (curN === i + 1 ? " cur" : ""), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev ? H.createElement("span", { className: "rvt" }, H.createElement("b", null, "Повторение"), H.createElement("small", null, String(l[1] || "").replace(/^Повторение\s*·\s*/, ""))) : (l[1] || l[0]), H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
 }
 /* урок и тетрадь открываются во весь экран браузера (как F11); при выходе из урока — обратно */
 function MXfs() { try { MaoMat_isWide() && document.documentElement.requestFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen().catch(() => {}); } catch {} }
@@ -133929,7 +133936,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1796737874";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796738395";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -135256,6 +135263,14 @@ html body .mxwa-bk .lb{display:flex;align-items:center;padding:0 10px 0 12px;fon
 html body .mxwa-bk button{flex:1;min-width:0}
 html body .mxwa-bk button:disabled{color:rgba(26,26,26,.25);cursor:default}
 html body .mxwa-r.in .n{background:#DDF3E7;color:#1E5A3D}
+
+html body .wb .wbscore.ok{background:#DDF3E7!important;box-shadow:inset 0 0 0 1.5px #3E9A6B!important}
+html body .wb .wbscore.ok b,html body .wb .wbscore.ok small{color:#1E5A3D!important}
+html body .wb .wbscore.no{background:#FBE3E6!important;box-shadow:inset 0 0 0 1.5px #C9566D!important}
+html body .wb .wbscore.no b,html body .wb .wbscore.no small{color:#8F2F40!important}
+html body .wb .wbsay{color:#111!important;opacity:1!important}
+html body .wb .wbsay .hit{color:#23874F!important}
+html body .wb .wbsay .miss{color:#C8364F!important}
 html body .mm-popt:disabled{opacity:.45;cursor:default;background:transparent!important}
 html body .mxwa-off{align-self:center;font-size:14px;font-weight:500;color:#AF5767;padding:4px 10px}
 html body .mmx .mxmat .mxupb{height:34px;min-width:84px;padding:0 16px;border-radius:999px;background:#FFFFFF;font-size:13.5px;font-weight:500;color:#2A2A2A;border:1px solid #E6E6E6}
