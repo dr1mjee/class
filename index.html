@@ -4129,15 +4129,72 @@ function MaoMat_seqPlay(lines, k, onStep) {
   };
   step(0);
 }
+function MaoMat_seqDur(line) {
+  let who = null, text = line;
+  if (typeof text === "string" && text.indexOf("⁣") > 0) { const q = text.split("⁣"); who = q[0]; text = q.slice(1).join(""); }
+  const est = Math.max(1.2, String(text).replace(/[^一-鿿]/g, "").length * 0.32 + 0.4);
+  const clip = MaoMat_clipFor(text);
+  if (clip && clip[2]) return Promise.resolve(Math.max(0.3, clip[2] - (clip[1] || 0)));
+  return MM_load().then(() => {
+    const f = MM_file(text, who);
+    if (!f) return est;
+    return new Promise((res) => {
+      const a = new Audio(); let ok = !1;
+      a.preload = "metadata";
+      a.onloadedmetadata = () => { ok = !0; res(isFinite(a.duration) && a.duration > 0 ? a.duration : est); };
+      a.onerror = () => res(est);
+      setTimeout(() => !ok && res(est), 6000);
+      a.src = f;
+    });
+  });
+}
+/* задание на слух: выглядит как одна запись с секундами, внутри — фразы по очереди (8 дек) */
 function MaoMat_SeqPlayer({ lines, k }) {
+  const GAP = 0.9;
   const cur = MaoMat_useSpeaking();
+  const [dur, setDur] = H.useState(null);
   const [p, setP] = H.useState(-1);
+  const [pos, setPos] = H.useState(0);
+  const st = H.useRef({ i: -1, t: 0, base: 0 });
   const on = p >= 0;
-  H.useEffect(() => { if (on && cur && cur.indexOf(k + ":") !== 0) { MaoMat_seqRun++; setP(-1); } }, [cur]);
+  H.useEffect(() => { let live = !0; Promise.all(lines.map(MaoMat_seqDur)).then((d) => live && setDur(d)); return () => { live = !1; }; }, [lines.join("|")]);
+  const d = dur || lines.map((x) => Math.max(1.2, String(x).replace(/[^一-鿿]/g, "").length * 0.32 + 0.4));
+  const off = []; let tot = 0;
+  d.forEach((x, i) => { off.push(tot); tot += x + (i < d.length - 1 ? GAP : 0); });
+  H.useEffect(() => { if (on && cur && cur.indexOf(k + "~") !== 0) { MaoMat_seqRun++; setP(-1); } }, [cur]);
   H.useEffect(() => { if (!on || cur) return; const t = setTimeout(() => { if (!MaoMat_speakKey) setP(-1); }, 2200); return () => clearTimeout(t); }, [cur, on]);
-  H.useEffect(() => () => { if (p >= 0) { MaoMat_seqRun++; MaoMat_stop(); } }, []);
-  const toggle = () => { if (on) { MaoMat_seqRun++; MaoMat_stop(); setP(-1); } else MaoMat_seqPlay(lines, k, setP); };
-  const n = lines.length;
+  H.useEffect(() => () => { MaoMat_seqRun++; }, []);
+  H.useEffect(() => {
+    if (!on) return;
+    let raf;
+    const f = () => {
+      const s2 = st.current;
+      if (s2.i >= 0) setPos(Math.min(off[s2.i] + d[s2.i] + GAP, off[s2.i] + (performance.now() - s2.t) / 1000));
+      raf = requestAnimationFrame(f);
+    };
+    raf = requestAnimationFrame(f);
+    return () => cancelAnimationFrame(raf);
+  }, [on, dur]);
+  const startAt = (j) => {
+    MaoMat_seqRun++; MaoMat_stop();
+    const part = lines.slice(j);
+    MaoMat_seqPlay(part, k + "~" + j, (i) => {
+      if (i < 0) { st.current.i = -1; setP(-1); setPos(0); return; }
+      st.current = { i: i + j, t: performance.now() };
+      setPos(off[i + j]); setP(i + j);
+    });
+  };
+  const toggle = () => {
+    if (on) { MaoMat_seqRun++; MaoMat_stop(); st.current.i = -1; setP(-1); return; }
+    let j = 0; for (let i = 0; i < off.length; i++) if (off[i] <= pos + 0.05) j = i;
+    startAt(pos > 0 && pos < tot - 0.3 ? j : 0);
+  };
+  const seek = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * tot;
+    let j = 0; for (let i = 0; i < off.length; i++) if (off[i] <= t + 0.05) j = i;
+    setPos(off[j]); startAt(j);
+  };
   return c.jsxs("div", {
     className: "mm-player",
     children: [
@@ -4148,8 +4205,8 @@ function MaoMat_SeqPlayer({ lines, k }) {
         "aria-label": on ? "Пауза" : "Слушать",
         children: c.jsx("svg", { viewBox: "0 0 24 24", children: on ? c.jsx("path", { d: "M8 6.5v11M16 6.5v11" }) : c.jsx("path", { d: "M8.5 6.2v11.6L18 12z" }) }),
       }),
-      c.jsx("div", { className: "mm-player-track", children: c.jsx("div", { className: "mm-player-fill", style: { width: (on ? (100 * (p + 1)) / n : 0) + "%" } }) }),
-      c.jsx("span", { className: "mm-player-time", children: on ? p + 1 + " / " + n : n + " " + dn(n, ["фраза", "фразы", "фраз"]) }),
+      c.jsx("div", { className: "mm-player-track", onClick: seek, children: c.jsx("div", { className: "mm-player-fill", style: { width: (100 * Math.min(pos, tot)) / Math.max(0.1, tot) + "%" } }) }),
+      c.jsx("span", { className: "mm-player-time", children: MaoMat_fmt(pos) + " / " + MaoMat_fmt(tot) }),
     ],
   });
 }
@@ -129912,47 +129969,31 @@ function MaoMat_MMMatch({ t, L, open }) {
     if (shownA[a] !== void 0) return;
     selQ !== null ? tryPair(selQ, a) : setSelA(selA === a ? null : a);
   };
+  /* 8 дек: без букв и цифр справа — ответ встаёт в строку к своему вопросу, варианты лежат ниже */
+  const selRow = (qi) => { if (shown[qi] !== void 0) return; selA !== null ? tryPair(qi, selA) : setSelQ(selQ === qi ? null : qi); };
+  const selOpt = (ai) => { selQ !== null ? tryPair(selQ, ai) : setSelA(selA === ai ? null : ai); };
+  const left = P.opts.map((o, ai) => ai).filter((ai) => shownA[ai] === void 0);
   return c.jsxs("div", {
-    className: "mm-pm",
+    className: "mm-pm2",
     children: [
-      c.jsx("div", {
-        className: "mm-pm-col",
-        children: P.q.map((q, qi) =>
-          c.jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => clickQ(qi),
-              className: Te("mm-pm-card", selQ === qi && "sel", shown[qi] !== void 0 && "ok", bad && bad.q === qi && "mm-shake"),
-              children: [
-                c.jsx(MaoMat_Num, { n: qi + 1, sm: !0 }),
-                c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(q) }),
-                c.jsx("span", { className: "mm-pm-tag", children: shown[qi] !== void 0 ? L6[shown[qi]] : "" }),
-              ],
-            },
-            qi,
-          ),
-        ),
-      }),
-      c.jsx("div", {
-        className: "mm-pm-col",
-        children: P.opts.map((o, ai) =>
-          c.jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => clickA(ai),
-              className: Te("mm-pm-card", selA === ai && "sel", shownA[ai] !== void 0 && "ok", bad && bad.a === ai && "mm-shake bad"),
-              children: [
-                c.jsx("span", { className: "mm-pm-l", children: L6[ai] }),
-                c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(o) }),
-                c.jsx("span", { className: "mm-pm-tag", children: shownA[ai] !== void 0 ? shownA[ai] + 1 : "" }),
-              ],
-            },
-            ai,
-          ),
-        ),
-      }),
+      c.jsx("div", { className: "mm-pm-rows", children: P.q.map((q, qi) =>
+        c.jsxs("button", {
+          type: "button",
+          onClick: () => selRow(qi),
+          className: Te("mm-pm-card mm-pm-row", selQ === qi && "sel", shown[qi] !== void 0 && "ok", bad && bad.q === qi && "mm-shake bad"),
+          children: [
+            c.jsx(MaoMat_Num, { n: qi + 1, sm: !0 }),
+            c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(q) }),
+            c.jsx("span", { className: Te("mm-pm-slot", shown[qi] !== void 0 && "full"), children: shown[qi] !== void 0 ? c.jsx("span", { className: "mm-zh", children: MaoMat_Z(P.opts[shown[qi]]) }) : null }),
+          ],
+        }, qi)) }),
+      left.length ? c.jsx("div", { className: "mm-pm-bank", children: left.map((ai) =>
+        c.jsx("button", {
+          type: "button",
+          onClick: () => selOpt(ai),
+          className: Te("mm-pm-card mm-pm-chip", selA === ai && "sel", bad && bad.a === ai && "mm-shake bad"),
+          children: c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(P.opts[ai]) }),
+        }, ai)) }) : null,
     ],
   });
 }
@@ -134780,10 +134821,23 @@ html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer.mm-b2 .mm-playe
 html:not(.zz):not(.zq):not(.zy):not(.zx) body .side .brand b::before,html:not(.zz):not(.zq):not(.zy):not(.zx) body .mmx-wm::before{display:none!important;content:none!important}
 html body .side .brand b{gap:0!important}
 /* 8 дек: сегодняшний день в расписании — подсвеченная колонка, линия «сейчас» только в ней */
-html body .mmx .col.today{background-color:rgba(182,88,105,.06)!important}
+html body .mmx .col.today{background-color:#F2F4F5!important}
 html body .mmx .nowline i{visibility:hidden!important}
 html body .mmx .nowseg{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:#B65869;z-index:4;pointer-events:none}
 html body .mmx .nowseg::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#B65869}
+</style>
+<style id="mm-pm2-css">
+/* задание «Подберите ответ»: строки вопрос → ответ, варианты ниже (8 дек) */
+.mm-pm2{display:flex;flex-direction:column;gap:16px;margin:14px 0 10px}
+.mm-pm-rows{display:flex;flex-direction:column;gap:10px}
+html body .mm-layer .mm-pm-card.mm-pm-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:16px;width:100%}
+.mm-pm-slot{min-height:48px;border-radius:14px;border:1.5px dashed rgba(26,26,26,.22);background:rgba(255,255,255,.7);display:flex;align-items:center;padding:6px 16px;font-size:20px;line-height:1.35}
+.mm-pm-slot.full{border-style:solid;border-color:#4C886A;background:#FFFFFF}
+html body .mm-layer .mm-pm-card.mm-pm-row.ok{border-color:transparent!important;box-shadow:none!important}
+.mm-pm-bank{display:flex;flex-wrap:wrap;gap:10px}
+html body .mm-layer .mm-pm-card.mm-pm-chip{min-height:52px;width:auto;flex:0 0 auto;padding:8px 20px}
+.mm-pm-chip .mm-pm-t{flex:none}
+@media (max-width:760px){html body .mm-layer .mm-pm-card.mm-pm-row{grid-template-columns:auto minmax(0,1fr);gap:8px 12px}.mm-pm-row .mm-pm-slot{grid-column:2;min-height:44px;font-size:18px}}
 </style>
 </head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F5F5F5}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(26,26,26,.55)}.mm-tsg.on{background:#FFFFFF;color:#2A2A2A;font-weight:600}</style>
