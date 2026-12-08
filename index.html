@@ -131561,7 +131561,7 @@ const MXM_IC = {
   income: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h1.5"/>',
   chat: '<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0a2 2 0 0 1-2-2z"/>'
 };
-const MXM_PC = { today: "#F3F3F3", home: "#F3F3F3", schedule: "#F2F2F2", students: "#F1F1F1", chat: "#F1F1F1", income: "#F0F0F0", pay: "#F0F0F0", book: "#EFEFEF", homework: "#F0F0F0", more: "#ECECEC" };
+const MXM_PC = { today: "#DDF3E7", home: "#DDF3E7", schedule: "#DFEEFC", students: "#EAE5FD", chat: "#EAE5FD", income: "#FCE8D3", pay: "#FCE8D3", book: "#FBE1E6", homework: "#FAF1D3", more: "#ECECEC" };
 function MXMTabs({ items, tab, onTab }) {
   return H.createElement("nav", { className: "mxm-tab" }, items.map(([id, label, ic, badge]) => H.createElement("button", { key: id, className: tab === id ? "on" : "", onClick: () => onTab(id) },
     H.createElement("i", { className: "pc", style: { "--pc": MXM_PC[ic] } }, H.createElement("svg", { viewBox: "0 0 24 24", dangerouslySetInnerHTML: { __html: MXM_IC[ic] } })),
@@ -133723,7 +133723,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FDFDFD;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F9F9F9;--ink:#F9F9F9}.theme-dark .mmx .mxls-head h1{color:#F9F9F9}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FDFDFD}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1796700015";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796700555";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#E4E4E4 0%,#EEEEEE 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
