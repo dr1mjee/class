@@ -133723,7 +133723,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1796703163";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796703538";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -134751,8 +134751,9 @@ html:not(.zz):not(.zq) body .tgrid>section.pcard:nth-of-type(3){background:var(-
 html:not(.zz):not(.zq) body .tgrid>section.pcard:nth-of-type(4){background:var(--g-peach)!important}
 html:not(.zz):not(.zq) body .tgrid>section.pcard:nth-of-type(5){background:var(--g-lav)!important}
 html:not(.zz):not(.zq) body .mmx section.pcard.mxfc{background:var(--g-sky)!important}
-html:not(.zz):not(.zq) body .mmx section.pcard.mxfc+section.pcard{background:var(--g-peach)!important}
-html:not(.zz):not(.zq) body .mmx section.pcard.mxfc+section.pcard+section.pcard{background:var(--g-mint)!important}
+html:not(.zz):not(.zq) body .mmx .grid>section.pcard:not(.mxfc):nth-last-child(2){background:var(--g-peach)!important}
+html:not(.zz):not(.zq) body .mmx .grid>section.pcard:not(.mxfc):last-child{background:var(--g-mint)!important}
+html:not(.zz):not(.zq) body .mmx tr:nth-child(4n+1) .pa{background:#D8F3E2!important}html:not(.zz):not(.zq) body .mmx tr:nth-child(4n+2) .pa{background:#DCEBFB!important}html:not(.zz):not(.zq) body .mmx tr:nth-child(4n+3) .pa{background:#E7E2FB!important}html:not(.zz):not(.zq) body .mmx tr:nth-child(4n) .pa{background:#FCE9CC!important}
 /* уроки и список уроков: фон как у кабинета, белые плитки, читаемые номера */
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer,html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-show,html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer.mm-show{background:linear-gradient(165deg,#D9E8E6 0%,#E6EDEF 38%,#F1F2F3 100%)!important}
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer .mm-player{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)!important}
@@ -134760,8 +134761,11 @@ html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer .mm-player-trac
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer .mm-player-fill{background:#1A1A1A!important}
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer .mm-player-btn{background:#1A1A1A!important;color:#FFFFFF!important}
 html:not(.zz):not(.zq) body .mmx .matbg{background:linear-gradient(165deg,#E3EEEC 0%,#EDF1F2 45%,#F5F5F6 100%)!important}
-html:not(.zz):not(.zq) body .mmx .matbg .les{background:#FFFFFF!important}
-html:not(.zz):not(.zq) body .mmx .matbg .les .nb{color:#CFCFCF!important}
+html:not(.zz):not(.zq) body .mmx .matbg .lessons:not(.wbls),html:not(.zz):not(.zq) body .mmx .matbg .lessons.wbls{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;grid-auto-rows:1fr;gap:12px!important}
+html:not(.zz):not(.zq) body .mmx .matbg .lessons .les.rvc{grid-column:auto!important}
+html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mmx .matbg .les{background:rgba(255,255,255,.8)!important;min-height:88px!important;font-size:16px!important;padding:18px 96px 18px 22px!important}
+html:not(.zz):not(.zq) body .mmx .matbg .les:hover{background:#FFFFFF!important}
+html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mmx .matbg .les .nb{color:#E2E5E6!important;font-size:52px!important;right:20px!important}
 /* грамматика: светлая плашка цвета книги, тёмный текст того же цвета */
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer:not(.mm-b2) .mm-plq{background:#CDEEDB!important;box-shadow:none!important}
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer:not(.mm-b2) .mm-plq,html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu) body .mm-layer:not(.mm-b2) .mm-plq *{color:#1E5A3D!important}
