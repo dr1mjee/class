@@ -126824,7 +126824,7 @@ function MaoMat_PosPicker({ pos, setPos, student, lastText, wb }) {
                           setOpen(null);
                         },
                         className: Te("mm-popt mm-popt-l", pos.num === i + 1 && "on"),
-                        children: [c.jsx("span", { className: "mm-popt-n", children: x.label.replace("Урок ", "") }), c.jsx("span", { className: "min-w-0 truncate", children: x.ru })],
+                        children: [c.jsx("span", { className: "mm-popt-n", children: x.label === "Повторение" ? "复" : x.label.replace("Урок ", "") }), c.jsx("span", { className: "min-w-0 truncate", children: x.label === "Повторение" ? "Повторение · " + x.ru : x.ru })],
                       },
                       i,
                     );
@@ -133927,7 +133927,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1796737166";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796737554";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
