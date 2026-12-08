@@ -129768,6 +129768,10 @@ function MaoMat_progCol(f) {
   const m = (k) => Math.round((C[i][k] + (C[i + 1][k] - C[i][k]) * t) * 0.82);
   return "rgb(" + m(0) + "," + m(1) + "," + m(2) + ")";
 }
+function MaoMat_progTint(f, a) {
+  const m = MaoMat_progCol(f).match(/\d+/g).map((x) => Math.round(+x / 0.82));
+  return "rgb(" + m.map((x) => Math.round(x + (255 - x) * a)).join(",") + ")";
+}
 function MaoMat_MMShow({ L, onClose }) {
   const S = H.useMemo(() => MaoMat_mmSlides(L), [L]);
   const R = MaoMat_useStages(L);
@@ -129971,6 +129975,7 @@ function MaoMat_MMShow({ L, onClose }) {
   return Dc.createPortal(
     c.jsxs("div", {
       className: "mm-layer mm-show fixed inset-0 z-[60] bg-white flex flex-col" + (L && /^mm_hy2:/.test(L.key) ? " mm-b2" : "") + (curOn && !inkOn ? " mm-curon" : ""),
+      style: { "--pch": MaoMat_progTint((i + 1) / S.length, 0.62), "--pcs": MaoMat_progTint((i + 1) / S.length, 0.8) },
       onMouseMove: (e) => (navMove(e), curRef.current && ((curRef.current.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)"), (curRef.current.style.opacity = 1)), e.clientY < 90 ? (clearTimeout(barT.current), setBar(!0)) : bar && !e.target.closest(".mm-sh-bar") && hideBar(700)),
       children: [
         c.jsx("div", { className: "mm-sh-prog", children: c.jsx("div", { style: { width: (100 * (i + 1)) / S.length + "%" } }) }),
@@ -135102,6 +135107,12 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-typing i{background:#
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-typing i:nth-child(2){animation-delay:.15s!important}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-typing i:nth-child(3){animation-delay:.3s!important}
 @keyframes mmDotB{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+</style>
+<style id="mm-show-pc">/* в показе подсветка слова и выбранной строки — цветом полоски в этом месте урока */
+html body .mm-show .mm-tk:hover,html body .mm-show .mm-w:hover{background:var(--pch)!important}
+html body .mm-show .mm-sh-line.now.on,html body .mm-show .mm-sh-line.past.on{background:var(--pcs)!important}
+html body .mm-show .mm-bub.mm-bub-on{box-shadow:inset 0 0 0 2px var(--pch)!important}
+html body .mm-show .mm-sh-rrow.on,html body .mm-show .mm-sh-word.on{background:var(--pcs)!important}
 </style>
 </head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F5F5F5}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(26,26,26,.55)}.mm-tsg.on{background:#FFFFFF;color:#2A2A2A;font-weight:600}</style>
