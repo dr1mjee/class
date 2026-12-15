@@ -8265,6 +8265,33 @@ function MaoMat_MMShow({ L, onClose }) {
     const list = el.querySelector(".mm-shs-chat .mm-chat-list");
     if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
   }, [shown, i]);
+  /* переписка: сообщение, которое не помещается сверху целиком, исчезает, а не обрезается; раскрытое не уходит за нижний край */
+  H.useEffect(() => {
+    const list = stage.current && stage.current.querySelector(".mm-shs-chat .mm-chat-list");
+    if (!list) return;
+    const upd = () => {
+      const b = list.getBoundingClientRect();
+      const bs = [...list.querySelectorAll(".mm-bub")];
+      bs.forEach((el, n) => {
+        const r = el.getBoundingClientRect();
+        const cut = r.top < b.top - 1 && n < bs.length - 1 && Math.min(r.bottom, b.bottom) - b.top < b.height * 0.55;
+        cut ? el.setAttribute("data-cut", "1") : el.removeAttribute("data-cut");
+      });
+    };
+    const tapped = (e) => {
+      const el = e.target.closest && e.target.closest(".mm-bub");
+      el && setTimeout(() => {
+        const r = el.getBoundingClientRect(), b = list.getBoundingClientRect();
+        if (r.bottom > b.bottom - 8) list.scrollBy({ top: Math.min(r.bottom - b.bottom + 14, r.top - b.top - 10), behavior: "smooth" });
+        upd();
+      }, 60);
+    };
+    upd();
+    list.addEventListener("scroll", upd, { passive: !0 });
+    list.addEventListener("click", tapped);
+    window.addEventListener("resize", upd);
+    return () => (list.removeEventListener("scroll", upd), list.removeEventListener("click", tapped), window.removeEventListener("resize", upd));
+  }, [shown, i]);
   /* слайд с заданием или грамматикой подгоняется по высоте экрана: масштаб от 0.75 до data-fit */
   const [fitTick, setFitTick] = H.useState(0);
   H.useEffect(() => {
@@ -12981,7 +13008,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797333490";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797333621";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -14877,6 +14904,9 @@ html body .nb.rv,html body .mm-popt-n:has(.mxrv),html body .n:has(.mxrv){display
 html body .mxrv{width:.88em!important;height:.88em!important;stroke-width:2.6;min-width:0!important;flex:none;display:block}
 </style>
 <style id="mm-chat-air">/* переписка в показе: просторные пузыри под крупный текст, компактная шапка */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv) body .mm-show .mm-shs-chat .mm-chat-list{-webkit-mask-image:none!important;mask-image:none!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv) body .mm-show .mm-bub{transition:opacity .3s ease,box-shadow .15s}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv) body .mm-show .mm-bub[data-cut]{opacity:0!important;pointer-events:none}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv) body .mm-show .mm-chat-list{gap:clamp(18px,2.2vh,26px)!important;padding:10px 6px 12px!important}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv) body .mm-show .mm-bub{max-width:92%!important;padding:18px 30px 22px!important;border-radius:28px 28px 28px 8px!important}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv) body .mm-show .mm-bub.mm-bub-me{border-radius:28px 28px 8px 28px!important}
