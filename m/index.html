@@ -10458,7 +10458,7 @@ function MXFApp() {
   if (n.loading) return c.jsx(Dm, {});
   if (mob) return H.createElement("div", { className: "mmx mmx-root mxm mxf" + (top ? " mxm-pushed" : "") },
     H.createElement("main", { className: "mxm-main", key: tab + (top ? nav.stack.length : "") }, top && top.title ? H.createElement("div", { className: "mxm-top mxm-pt" }, H.createElement("button", { className: "mxm-back", "aria-label": "Назад", onClick: () => nav.pop() }, "‹"), H.createElement("span", { className: "mxm-ptt" }, H.createElement("b", null, top.title), top.sub ? H.createElement("small", null, top.sub) : null)) : null, top ? H.createElement("div", { className: "oldview " + (top.cls || "") }, view) : view),
-    !top ? H.createElement(MXMTabs, { tab: MBF_TABS.some((x) => x[0] === tab) ? tab : "home", onTab: (id) => nav.setTab(id), items: MBF_TABS.map(([id, l, ic]) => [id, l, ic, badges[id] || 0]) }) : null,
+    !top ? H.createElement(MXMTabs, { tab: MBF_TABS.some((x) => x[0] === tab) ? tab : "home", onTab: (id) => nav.setTab(id), items: MBF_TABS.map(([id, l, ic]) => [id, l, ic, id === "messages" ? badges[id] || 0 : 0]) /* значок только у чата: задания видны на главной */ }) : null,
     prof ? (mob ? H.createElement(MBSProfile, { onBack: () => setProf(false) }) : c.jsx(p4, { onClose: () => setProf(false) })) : null);
   const TITLE = { home: "Сегодня", schedule: "Расписание", materials: "Материалы", messages: "Чат", pay: "Оплата" };
   return H.createElement("div", { className: "mmx mmx-root mxf" }, H.createElement("div", { className: "shell" }, H.createElement("div", { className: "app" },
@@ -12982,7 +12982,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797316928";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797317289";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
