@@ -132180,6 +132180,72 @@ const MXWB_SR = typeof window !== "undefined" ? (window.SpeechRecognition || win
 const MXWB_TITLES = ["Выберите правильное чтение", "Прослушайте диалог и ответьте на вопросы", "Заполните пропуски словами из списка", "Составьте предложение", "Выберите подходящий ответ", "Прочитайте вслух", "Прочитайте текст и ответьте на вопросы"];
 /* порядок заданий на экране: чтение текста идёт перед «Прочитайте вслух» */
 const MXWB_ORDER = [0, 1, 2, 3, 4, 6, 5];
+/* Скрытая разметка тетрадей для будущего анализа (16 дек 2026). В кабинете нигде не показывается.
+   25 пунктов урока подряд: задания 1, 2, 3, 4, 6 по пять. Тема «книга.урок по списку.номер» — это grammar[номер − 1]
+   урока mm_hy<книга>:<урок>. Пусто — пункт проверяет слово или понимание, а не грамматику. */
+const MXWB_TAGS = {
+  "mm_hy1:1": "1.1.2 1.1.1|1.1.2 1.1.1|1.1.2 1.1.1|1.1.1||1.1.2|1.1.1||||1.1.2 1.1.1|1.1.1||1.1.2 1.1.1|1.1.1|||1.1.2 1.1.1|||1.1.2 1.1.1|1.1.2 1.1.1|1.1.2 1.1.1|1.1.2 1.1.1|",
+  "mm_hy1:2": "1.2.1|1.2.1|1.2.3 1.2.1||1.2.1|1.2.1|1.2.3||1.2.2||1.2.3 1.2.1|1.2.2 1.2.1|1.2.1||1.2.1|1.2.1||1.2.3 1.2.1||1.2.3 1.2.1|1.2.1|1.2.1|1.2.1||",
+  "mm_hy1:3": "1.3.2 1.3.1|1.3.2 1.3.1|1.3.2 1.3.1|1.3.2 1.3.1|||1.3.3|1.3.3|||1.3.2 1.3.1|1.3.2 1.3.1|1.3.3 1.3.2|1.3.3 1.3.2|1.3.3 1.3.2|1.3.2 1.3.1|1.3.2 1.3.1|1.3.3 1.3.2|1.3.2|1.3.2 1.3.1|1.3.2 1.3.1||1.3.2|1.3.2|",
+  "mm_hy1:4": "1.4.3 1.4.2|1.4.1|1.4.3 1.4.2|1.4.3 1.4.2|1.4.1|1.4.2|1.4.3|1.4.1|1.4.3|1.4.1|1.4.3 1.4.2|1.4.3 1.4.1|1.4.1|1.3.1|1.4.1|1.4.3 1.4.2|1.4.3 1.4.1||1.4.3 1.4.2|1.4.3 1.4.1|1.4.3 1.4.2|1.4.1|1.4.3 1.4.2||",
+  "mm_hy1:5": "1.5.3|1.5.1||||1.5.3|1.5.2|1.5.1|||1.5.1|1.2.3|1.5.1|1.5.3 1.5.2|1.5.1|1.5.1|||1.5.1|1.5.1|1.5.1||||",
+  "mm_hy1:6": "1.5.3|1.5.3 1.4.2|1.5.3 1.3.3|1.5.1 1.2.3|1.3.2 1.3.1|||1.4.1|1.5.3|1.5.2|1.3.2 1.3.1|1.4.3 1.4.2|1.3.3 1.2.1|1.5.1|1.3.2 1.2.1|1.1.2 1.1.1|1.2.1|1.3.2 1.3.1|1.4.3 1.4.2|1.2.3 1.2.2|1.2.1|1.4.3 1.4.2|1.1.2|1.2.1|1.5.1 1.1.2",
+  "mm_hy1:7": "1.7.3 1.7.2|1.7.3 1.7.2|1.7.3 1.7.2|1.7.2||1.7.2|1.7.2|1.7.2|||1.7.3 1.7.2|1.7.3 1.7.2|1.7.2|||1.7.3 1.7.2|1.7.3 1.7.2||1.7.2|1.7.3 1.7.2|1.7.3 1.7.2|1.7.3 1.7.2|||1.7.3 1.7.2",
+  "mm_hy1:8": "1.8.1|1.8.2 1.8.1|1.8.2 1.8.1|1.8.2 1.8.1|1.8.2 1.8.1|1.8.1|1.8.1|||1.8.3|1.8.1|1.8.2 1.8.1|1.8.2 1.8.1|1.4.1|1.8.1|1.8.1|1.8.2 1.8.1|1.4.1|1.8.2 1.8.1|1.8.2 1.8.1|1.8.2 1.8.1|1.8.2 1.8.1|||1.8.2 1.8.1",
+  "mm_hy1:9": "|||||1.9.1|1.9.1|1.9.2|||1.9.1|1.9.2|1.9.3|1.8.2||1.8.2|1.5.3|1.8.2|1.8.2|1.8.2|||||",
+  "mm_hy1:10": "1.10.1|1.10.1|1.10.1|1.10.3||1.10.1|1.10.2|1.10.3|||1.10.1|1.10.1|1.10.3|1.10.1|1.10.2|1.10.1|1.10.3 1.10.2||1.10.1|1.10.1||1.10.1|1.10.1|1.10.1|1.10.1",
+  "mm_hy1:11": "|1.11.1|1.11.2|||1.11.1|1.11.2|1.11.3|||1.3.2|1.11.3|1.5.1|1.2.2|1.11.1|1.11.1|1.11.2 1.11.1|1.11.3||1.11.2 1.11.1|1.11.1|1.11.1||1.11.1|",
+  "mm_hy1:12": "1.10.2|1.10.2|1.7.2|1.8.2 1.8.1|1.7.2|1.8.1|1.10.2|1.11.2|1.10.1|1.9.3|1.8.1|1.10.2|1.11.2|1.10.1|1.9.2|1.7.3 1.7.2|1.8.2 1.8.1|1.10.1|1.11.1|1.11.3 1.10.2|1.8.2 1.8.1||1.8.2 1.8.1||1.10.2",
+  "mm_hy1:13": "|1.13.3 1.13.2|1.13.3 1.13.2||1.13.2|1.13.3|1.13.2|1.13.2||1.13.2|1.13.3|1.13.2|1.13.2 1.5.2|1.2.3|1.13.2|1.13.3 1.13.2||1.13.3 1.13.2|1.13.3 1.13.2|1.13.3 1.13.2||1.13.2|1.13.2|1.13.3|",
+  "mm_hy1:14": "1.14.1|1.14.1||1.14.1|1.14.3 1.14.2|1.14.1|1.14.3|1.14.2|||1.14.1|1.14.2|1.5.1|1.14.3|1.10.2|1.14.1|1.14.3 1.14.2|1.14.3 1.14.2||||1.14.1|1.14.3 1.14.2|1.14.1|1.14.1",
+  "mm_hy1:15": "|||||1.15.1|1.17.1||||1.15.1|1.10.2|1.14.3|1.17.1 1.8.3|1.17.1|1.14.3|1.15.1|1.15.2|1.13.3|1.17.1|1.15.3||||",
+  "mm_hy1:16": "||1.16.3 1.16.2||1.16.2|1.16.1|||1.16.3||1.16.1|1.5.1|1.16.2|1.8.3|1.2.3|1.16.3 1.16.1|1.16.2 1.16.1||1.11.2|||1.16.2 1.16.1|1.16.2||1.16.2 1.16.1",
+  "mm_hy1:17": "1.17.1|||||1.17.2|1.17.3||||1.17.1|1.8.3|1.16.3|1.13.3|1.5.1|1.17.1|1.16.3|||||||1.17.2|",
+  "mm_hy1:18": "1.13.3||1.13.3 1.13.2|1.16.1|1.17.2|1.14.1|1.15.1|1.16.1|1.17.2|1.13.2|1.14.1|1.15.1|1.16.1|1.17.3|1.13.2|1.13.3 1.13.2|1.14.1|1.16.2 1.16.1|1.17.1|1.14.3|||1.16.2 1.16.1||",
+  "mm_hy1:19": "||1.19.1|||1.19.1|1.19.2||||1.19.1|1.10.1|1.5.1|1.5.2|1.5.1||||1.19.1||||||1.19.2",
+  "mm_hy1:20": "|1.20.1|1.20.1||1.20.3|1.20.3|1.20.2||||1.20.3|1.20.2|1.13.3|1.20.1|1.2.2|1.20.1|1.20.3|1.17.1|1.20.1||1.20.1|1.20.1|1.20.1|1.20.1|1.20.2",
+  "mm_hy1:21": "|1.21.1|1.21.1|||1.21.1|1.21.2|1.21.3|||1.21.1|1.13.1|1.21.2|1.10.3|1.22.3||1.21.2|1.21.3|1.16.3|1.21.1||1.21.1|1.21.1|1.21.1|",
+  "mm_hy1:22": "|1.22.1||||1.22.1||||1.22.2|1.3.2|1.22.1|1.22.3|1.4.3|1.22.2 1.20.2||1.22.1|||1.22.1||1.22.1|||",
+  "mm_hy1:23": "||||||||||1.5.3|1.23.1|1.15.3|1.13.2 1.5.3|1.13.2 1.5.3|1.13.3|1.4.3|1.13.3 1.13.2||1.13.2|||||1.23.1",
+  "mm_hy1:24": "|||1.21.2||1.19.1|1.20.3|1.21.1|1.22.1||1.19.1|1.20.3 1.20.2|1.21.1||1.5.1|1.19.3|1.20.3||1.22.1|1.13.3|||1.20.1||",
+  "mm_hy2:1": "2.1.1||2.1.2|2.1.1||2.1.3||||2.1.2|2.1.1|2.1.3 2.1.2|2.1.1||1.10.2|2.1.1||2.1.2 2.1.3|2.1.3|||2.1.1|2.1.1||",
+  "mm_hy2:2": "2.2.3 2.2.2|||||2.2.2|2.2.3||||2.2.2 2.2.1|2.2.3|1.16.1|1.5.1|2.2.1|2.2.1|1.16.1|2.2.1|||2.2.1|||2.2.1|2.2.2",
+  "mm_hy2:3": "2.3.2 2.3.1|2.3.3|||2.3.3 2.3.1|2.3.1|2.3.1|2.3.3|||2.3.3|2.3.2 2.3.1|2.3.1|2.3.1|1.15.3|2.3.3 2.3.2||2.3.2 2.3.1||2.3.1|||2.3.3||",
+  "mm_hy2:4": "|||||2.4.1|2.4.2|2.4.3|||2.4.1|2.4.2|2.4.3|1.2.3|2.3.1|2.3.1||2.4.2|2.4.3|1.14.1|||||",
+  "mm_hy2:5": "|2.5.2|2.5.3|||2.5.1|2.5.2|2.5.3|||2.5.1|2.5.2|1.3.3|2.5.3|1.17.2 1.20.1||1.4.2|2.5.2|1.14.1||||||",
+  "mm_hy2:6": "2.1.2|2.1.1||||2.1.3|2.2.1|2.3.1|2.4.3|2.5.1|2.1.3|2.2.3 2.2.1|2.3.2 2.3.1|2.4.1|2.5.2|2.1.1|2.2.1|2.3.1|1.20.3|2.5.1|2.1.2|2.2.1|||",
+  "mm_hy2:7": "2.7.1|||||2.7.1|2.7.2|2.7.3|2.7.3||2.7.1|2.7.3 2.7.2|1.13.2 1.5.3|1.20.1|1.23.2|2.7.3 2.7.2|2.7.1|1.13.3|||||2.7.2||",
+  "mm_hy2:8": "|||2.8.1|2.8.1|2.8.1|2.8.2||||2.8.1|2.8.2|2.8.3|1.14.3|1.8.3|2.8.2|2.8.1|2.8.3|2.4.1|1.16.2|||||",
+  "mm_hy2:9": "||1.19.1|||2.9.1|2.9.3|2.9.3|||2.9.1|2.9.2|2.9.3|1.14.1|1.14.2||1.14.1|1.16.3|2.9.3||||||",
+  "mm_hy2:10": "|||||2.10.2|2.10.3||||2.10.2|2.10.3|2.10.2|1.5.1|1.13.1|2.10.2 2.10.1|1.14.1|2.10.2 2.10.1|2.10.3||||||",
+  "mm_hy2:11": "|2.11.1||||2.11.1|2.11.2|2.11.3|||2.11.1|2.11.2|2.11.3|1.17.2|1.11.2||2.11.2||2.1.3|||2.11.1|||",
+  "mm_hy2:12": "|2.7.2|2.7.1|||2.7.2|2.8.2|2.9.2||2.11.1|2.7.3 2.7.2|1.16.3|1.19.1|2.10.3||2.7.3 2.7.2|2.8.2|1.14.1|2.11.1||||||",
+  "mm_hy2:13": "2.13.1||2.13.2|2.13.3||2.13.1|2.13.2|2.13.2|2.13.3|2.13.3|2.13.1|2.13.2|2.13.3|2.13.2|1.13.1|2.13.1|2.13.2|1.16.1||2.13.3||||2.13.3|",
+  "mm_hy2:14": "||||2.14.3|2.14.2|2.14.3|2.14.3|||2.14.1|2.14.2|2.14.3 2.14.2|2.14.3|2.14.2||2.14.2|2.14.1|2.14.3 2.14.2|2.14.3|||||",
+  "mm_hy2:15": "|2.15.1||||2.15.1|2.15.2|2.15.3|||2.15.1|2.15.2||1.4.1 1.2.3|1.4.1|||2.15.3||2.15.2|||||",
+  "mm_hy2:16": "|||2.16.3||2.16.1|2.16.1|2.16.3|2.16.2||2.16.1|2.16.2|2.16.3|1.1.2|1.5.1||2.8.1|2.16.3|2.16.1||||||",
+  "mm_hy2:17": "||||2.17.1|2.17.1|2.17.2|2.17.3|||2.17.1|2.17.2|2.17.3|1.17.1|2.17.1|1.17.1|2.13.2|2.17.3||2.4.3|||||",
+  "mm_hy2:18": "||2.17.1|||2.13.1|2.13.2|2.14.3|2.16.1|2.17.1|2.13.1|2.13.2|1.5.1|2.16.1|2.17.1||2.13.2|2.14.2|||||||",
+  "mm_hy2:19": "|2.19.3|2.19.1|2.19.2||2.19.1|2.19.2|2.19.3|2.19.3|2.19.3|2.19.1|2.19.2|2.19.3|1.5.1|1.14.1||2.19.2 2.19.1|2.19.3|2.8.2|1.14.1|||||",
+  "mm_hy2:20": "2.20.1||2.20.3|2.20.1||2.20.1|2.20.1|2.20.2|2.20.3||2.20.1|2.20.2|2.20.3|2.20.3|1.11.1 1.13.1|2.20.1|2.20.3||||2.20.1||||",
+  "mm_hy2:21": "2.21.2|||||2.21.1|2.21.2|2.21.3|2.21.3||2.21.1|2.21.2|2.21.3|1.17.1|2.3.1||2.21.2||2.21.3|2.21.3|2.21.2||||",
+  "mm_hy2:22": "2.22.3 2.22.2|||||2.22.1||2.22.2|2.22.2|2.22.3|2.22.3 2.22.2|2.22.2|2.22.1|2.22.1|2.3.2||2.21.2|2.22.2|1.20.3||||||",
+  "mm_hy2:23": "2.23.3|2.23.1||2.23.3 2.23.2||2.23.1|2.23.2|2.23.3|2.23.3||2.23.2|2.23.3|2.23.1 2.20.2|1.20.1|1.2.1||2.23.1|2.23.2|2.23.1||||2.23.1||",
+  "mm_hy2:24": "||2.22.3 2.22.2|2.21.2||2.19.1|2.20.1|2.21.2|2.22.2|2.23.3|2.19.2 2.19.1|2.20.1|2.21.2|2.22.2 1.10.3|1.2.1||2.20.1|2.21.2|2.22.2|2.23.3|||||"
+};
+const MXWB_TAGT = [1, 2, 3, 4, 6];
+function MXWBtagsOf(key, i, j) { const a = (MXWB_TAGS[key] || "").split("|")[MXWB_TAGT.indexOf(i) * 5 + j]; return a && MXWB_TAGT.includes(i) ? a.split(" ") : []; }
+function MXWBtagName(g) { const [b, l, n] = g.split("."), L = MaoMat_READY["mm_hy" + b + ":" + l]; return L && L.grammar && L.grammar[n - 1] ? L.grammar[n - 1].title : g; }
+/* сводка по работам: темы, виды заданий, слова с ошибкой и что выбрано вместо верного. Пока нигде не вызывается */
+function MXWBstat(works) {
+  const tags = {}, kinds = {}, items = [];
+  (works || []).forEach((x) => { const L = MaoMat_READY[x.key], d = MXWBd(L); if (x.kind === "words" || !d || !x.res) return; const T = MXWBtasks(L, d);
+    x.res.forEach((r, i) => { if (i === 5) return; [...String(r || "")].forEach((c, j) => { const ok = c === "1", it = T[i] && T[i][j]; if (!it) return;
+      const g = MXWBtagsOf(x.key, i, j), add = (o, k) => { o[k] = o[k] || { ok: 0, n: 0 }; o[k].n++; ok && o[k].ok++; };
+      add(kinds, i); g.forEach((k) => add(tags, k));
+      if (!ok) items.push({ key: x.key, t: i, j, word: i === 0 ? it[0] : i === 2 ? it[2] : null, g, wrong: (x.wrong || {})[i + "_" + j] || null }); }); }); });
+  return { tags: Object.entries(tags).map(([g, v]) => ({ g, name: MXWBtagName(g), ...v })).sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - a.n), kinds, items };
+}
 function MXWBrot(list, salt) {
   return list.map((it, j) => { const r = MXWBhash(salt + j + it[0]) % it[1].length; const o = it[1].slice(r).concat(it[1].slice(0, r)); return [it[0], o, o.indexOf(it[1][it[2]])]; });
 }
@@ -132199,7 +132265,7 @@ function MXWBdrag(e, el, onDrop) {
 }
 function MXWBshake(el) { if (!el) return; el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); setTimeout(() => el.classList.remove("bad"), 500); }
 function MXWBOpts({ opts, ans, done, onPick, zh, col, py }) {
-  return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false); MXWBshake(e.currentTarget); } } }, H.createElement("span", { className: "wbot" }, zh ? MaoMat_Z(MaoMat_noDot(o)) : o))));
+  return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false, o); MXWBshake(e.currentTarget); } } }, H.createElement("span", { className: "wbot" }, zh ? MaoMat_Z(MaoMat_noDot(o)) : o))));
 }
 function MXWBPlayer({ lines }) {
   const L2 = H.useMemo(() => lines.map((l) => l[1]), [lines]);
@@ -132261,10 +132327,10 @@ function MXWBLesson(p) { return H.createElement(MXWBScroll, null, H.createElemen
 function MXWBDetail(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBDetailIn, p)); }
 function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
   const T = H.useMemo(() => { const t = MXWBtasks(L, d); t[5] = []; /* «Прочитайте вслух» убрано (15 дек): автопроверки голоса на iPhone нет */ return t; }, [L.key]);
-  const [S, setS] = H.useState({ done: {}, miss: {}, fill: {}, build: {}, speak: {}, audio: {} });
+  const [S, setS] = H.useState({ done: {}, miss: {}, fill: {}, build: {}, speak: {}, audio: {}, wrong: {} });
   const [sent, setSent] = H.useState(null);
   const [busy, setBusy] = H.useState(false);
-  const mark = (k, ok) => setS((s) => ok ? { ...s, done: { ...s.done, [k]: true } } : { ...s, miss: { ...s.miss, [k]: true } });
+  const mark = (k, ok, v) => setS((s) => ok ? { ...s, done: { ...s.done, [k]: true } } : { ...s, miss: { ...s.miss, [k]: true }, wrong: v ? { ...s.wrong, [k]: [...(s.wrong[k] || []), String(v)].slice(0, 8) } : s.wrong }); /* wrong — что выбрано вместо верного, только для анализа */
   const total = T.reduce((a, t) => a + t.length, 0);
   const noSR = !MXWB_SR;
   const isDone = (i, j) => i === 5 ? ((noSR && !MXWB_CANREC) || S.speak[j] != null || !!(S.audio || {})[j]) : !!S.done[i + "_" + j];
@@ -132279,20 +132345,20 @@ function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
   if (sent) return H.createElement("div", { className: "wb" }, head,
     H.createElement("section", { className: "wbdone" }, H.createElement("span", { className: "ck" }, H.createElement("svg", { viewBox: "0 0 24 24" }, H.createElement("path", { d: "M5 12.5l4.5 4.5L19 7.5" }))), H.createElement("b", null, (L.num ? "Урок " + L.num : "Повторение") + " выполнен"), H.createElement("small", null, "Результат отправлен преподавателю")));
   const fillUsed = new Set(Object.values(S.fill));
-  const dropFill = (w) => (slot) => { if (slot.dataset.t !== "f") return; const j = +slot.dataset.j; if (S.fill[j]) return; if (d.fill.items[j][2] === w) { setS((s) => ({ ...s, fill: { ...s.fill, [j]: w }, done: { ...s.done, ["2_" + j]: true } })); } else { mark("2_" + j, false); MXWBshake(slot); } };
-  const dropBuild = (j, k) => (slot) => { if (slot.dataset.t !== "b" || +slot.dataset.j !== j) return; const kk = +slot.dataset.k, cur = S.build[j] || {}; if (cur[kk] != null) return; const it = d.build[j]; if (it[1][kk] === it[1][k]) { const nb = { ...cur, [kk]: k }; setS((s) => ({ ...s, build: { ...s.build, [j]: nb }, done: Object.keys(nb).length === it[1].length ? { ...s.done, ["3_" + j]: true } : s.done })); } else { mark("3_" + j, false); MXWBshake(slot); } };
+  const dropFill = (w) => (slot) => { if (slot.dataset.t !== "f") return; const j = +slot.dataset.j; if (S.fill[j]) return; if (d.fill.items[j][2] === w) { setS((s) => ({ ...s, fill: { ...s.fill, [j]: w }, done: { ...s.done, ["2_" + j]: true } })); } else { mark("2_" + j, false, w); MXWBshake(slot); } };
+  const dropBuild = (j, k) => (slot) => { if (slot.dataset.t !== "b" || +slot.dataset.j !== j) return; const kk = +slot.dataset.k, cur = S.build[j] || {}; if (cur[kk] != null) return; const it = d.build[j]; if (it[1][kk] === it[1][k]) { const nb = { ...cur, [kk]: k }; setS((s) => ({ ...s, build: { ...s.build, [j]: nb }, done: Object.keys(nb).length === it[1].length ? { ...s.done, ["3_" + j]: true } : s.done })); } else { mark("3_" + j, false, (kk + 1) + ":" + it[1][k]); MXWBshake(slot); } };
   const shuf = (n, j) => { const a = [...Array(n).keys()]; const h = MXWBhash(L.key + j); for (let i = a.length - 1; i > 0; i--) { const r = (h * (i + 3)) % (i + 1); [a[i], a[r]] = [a[r], a[i]]; } if (a.every((x, i) => x === i)) a.push(a.shift()); return a; };
-  const send = async () => { setBusy(true); try { await onSubmit({ score, total: max, parts, res: T.map((t, i) => i === 5 ? "" : t.map((_, j) => okOf(i, j) ? "1" : "0").join("")), speak: d.speak.map((_, j) => S.speak[j] == null ? null : S.speak[j]), speakAudio: d.speak.map((_, j) => (S.audio || {})[j] || null) }); setSent(true); } catch (e) { setFail(true); tt("Не получилось отправить. Попробуйте ещё раз"); } setBusy(false); };
+  const send = async () => { setBusy(true); try { await onSubmit({ score, total: max, parts, wrong: S.wrong, res: T.map((t, i) => i === 5 ? "" : t.map((_, j) => okOf(i, j) ? "1" : "0").join("")), speak: d.speak.map((_, j) => S.speak[j] == null ? null : S.speak[j]), speakAudio: d.speak.map((_, j) => (S.audio || {})[j] || null) }); setSent(true); } catch (e) { setFail(true); tt("Не получилось отправить. Попробуйте ещё раз"); } setBusy(false); };
   /* варианты: на всё задание одно решение — столбиком, если хоть один вариант не влезает в треть строки, иначе три равные плашки */
   const colT = (i) => !!T[i] && T[i].some((it) => Array.isArray(it[1]) && it[1].some((o) => [...MaoMat_noDot(o)].length > (i ? 4 : 9)));
   const task = (i, kids) => !T[i] || !T[i].length ? null : H.createElement("section", { key: i, className: "wbtask t" + i }, H.createElement("div", { className: "wbth" }, H.createElement("span", { className: "tn" }, MXWBnum(T, i)), H.createElement("b", null, MXWB_TITLES[i])), kids);
   return H.createElement("div", { className: "wb" }, head, H.createElement("div", { className: "wbprog" }, H.createElement("i", { style: { width: doneN / total * 100 + "%" } })),
-    task(0, T[0].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbbig zh" }, it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(0, j), onPick: (ok) => mark("0_" + j, ok), py: true, col: colT(0) })))),
-    task(1, [H.createElement("div", { key: "p", className: "wbitem wbpl" }, H.createElement(MXWBPlayer, { lines: d.listen.lines })), ...T[1].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru" + (/[\u4e00-\u9fff]/.test(it[0]) ? " wbzq zh" : "") }, /[\u4e00-\u9fff]/.test(it[0]) ? MaoMat_Z(it[0]) : it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(1, j), onPick: (ok) => mark("1_" + j, ok), zh: /[一-鿿]/.test(it[1][0]), col: !/[一-鿿]/.test(it[1][0]) || colT(1) })))]),
+    task(0, T[0].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbbig zh" }, it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(0, j), onPick: (ok, v) => mark("0_" + j, ok, v), py: true, col: colT(0) })))),
+    task(1, [H.createElement("div", { key: "p", className: "wbitem wbpl" }, H.createElement(MXWBPlayer, { lines: d.listen.lines })), ...T[1].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru" + (/[\u4e00-\u9fff]/.test(it[0]) ? " wbzq zh" : "") }, /[\u4e00-\u9fff]/.test(it[0]) ? MaoMat_Z(it[0]) : it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(1, j), onPick: (ok, v) => mark("1_" + j, ok, v), zh: /[一-鿿]/.test(it[1][0]), col: !/[一-鿿]/.test(it[1][0]) || colT(1) })))]),
     task(2, [fillUsed.size < d.fill.bank.length ? H.createElement("div", { key: "bank", className: "wbbank" }, d.fill.bank.map((w) => H.createElement("span", { key: w, className: "wbchip zh" + (fillUsed.has(w) ? " used" : ""), onPointerDown: (e) => MXWBdrag(e, e.currentTarget, dropFill(w)) }, w))) : null, ...d.fill.items.map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbsent zh" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "ln" }, MaoMat_Z(it[0]), H.createElement("span", { className: "wbslot" + (S.fill[j] ? " ok" : "") + (it[0] ? "" : " first"), "data-t": "f", "data-j": j }, S.fill[j] || ""), H.createElement("span", { className: "tl" }, MaoMat_Z(it[1].slice(0, -1)), H.createElement("span", { className: "pm" }, it[1].slice(-1)))))))]),
     task(3, d.build.map((it, j) => { const cur = S.build[j] || {}, usedK = new Set(Object.values(cur)); return H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru" }, it[0])), H.createElement("div", { className: "wbslots zh" }, it[1].map((p, k) => { const sl = H.createElement("span", { key: k, className: "wbslot wide" + (cur[k] != null ? " ok" : ""), "data-t": "b", "data-j": j, "data-k": k }, cur[k] != null ? it[1][cur[k]] : ""); return k === it[1].length - 1 ? H.createElement("span", { key: k, className: "wbtail" }, sl, H.createElement("span", { className: "pm" + (it[2] === "。" ? " dot" : "") }, it[2])) : sl; })), usedK.size === it[1].length ? null : H.createElement("div", { className: "wbpool" }, shuf(it[1].length, j).map((k) => H.createElement("span", { key: k, className: "wbchip zh" + (usedK.has(k) ? " used" : ""), onPointerDown: (e) => MXWBdrag(e, e.currentTarget, dropBuild(j, k)) }, it[1][k])))); })),
-    task(4, T[4].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbdlg zh" }, H.createElement("div", { className: "dl" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", null, MaoMat_Z(it[0])))), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(4, j), onPick: (ok) => mark("4_" + j, ok), zh: true, col: colT(4) })))),
-    task(6, d.read ? [H.createElement("div", { key: "x", className: "wbitem wbtxt zh" }, MaoMat_Z(d.read.text)), ...T[6].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru wbzq zh" }, MaoMat_Z(it[0]))), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(6, j), onPick: (ok) => mark("6_" + j, ok), zh: true, col: colT(6) })))] : []),
+    task(4, T[4].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbdlg zh" }, H.createElement("div", { className: "dl" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", null, MaoMat_Z(it[0])))), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(4, j), onPick: (ok, v) => mark("4_" + j, ok, v), zh: true, col: colT(4) })))),
+    task(6, d.read ? [H.createElement("div", { key: "x", className: "wbitem wbtxt zh" }, MaoMat_Z(d.read.text)), ...T[6].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru wbzq zh" }, MaoMat_Z(it[0]))), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(6, j), onPick: (ok, v) => mark("6_" + j, ok, v), zh: true, col: colT(6) })))] : []),
     task(5, [...d.speak.map((t, j) => H.createElement(MXWBSpeakItem, { key: j, j, text: t, best: S.speak[j], audio: (S.audio || {})[j], onAudio: (u) => setS((s) => ({ ...s, audio: { ...(s.audio || {}), [j]: u } })), onScore: (sc) => setS((s) => ({ ...s, speak: { ...s.speak, [j]: Math.max(sc, s.speak[j] || 0) } })) }))]),
     preview || doneN < total ? null : H.createElement("button", { className: "wbsend", disabled: busy, onClick: () => { setFail(false); send(); } }, busy ? "Отправляем…" : "Отправить ещё раз"));
 }
@@ -132333,7 +132399,7 @@ function MXWBcur(n) {
   return null;
 }
 function MXWBsubmit(n, L, res) {
-  const doc = { teacherId: n.child.teacherId, studentId: n.child.id, uid: St(), book: L.key.split(":")[0], key: L.key, num: L.num, title: L.titleRu, score: res.score, total: res.total, parts: res.parts.map((p) => ({ t: p.t, ok: p.ok, n: p.n })), res: res.res, speak: res.speak, speakAudio: (res.speakAudio || []).some(Boolean) ? res.speakAudio : null, seen: false, createdAt: sr(), at: Date.now() };
+  const doc = { teacherId: n.child.teacherId, studentId: n.child.id, uid: St(), book: L.key.split(":")[0], key: L.key, num: L.num, title: L.titleRu, score: res.score, total: res.total, parts: res.parts.map((p) => ({ t: p.t, ok: p.ok, n: p.n })), res: res.res, wrong: res.wrong || {}, speak: res.speak, speakAudio: (res.speakAudio || []).some(Boolean) ? res.speakAudio : null, seen: false, createdAt: sr(), at: Date.now() };
   if (window.__mmDemoWB) { window.__mmDemoWB.push({ id: "d" + Date.now(), ...doc }); return Promise.resolve(); }
   return ex(xa(De, "workbook"), doc);
 }
@@ -134623,7 +134689,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="179741160529410";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="179741256190923";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
