@@ -3835,7 +3835,7 @@ function MaoMat_Z(text) {
             {
               className: "mm-p" + (x === "。" ? " mm-po" : "") + (i === all.length - 1 ? " mm-pe" : ""),
               style:
-                x === "（" || x === "(" || x === "《" || x === "“"
+                x === "《" ? { marginLeft: "-0.25em", marginRight: "0.03em" } : x === "》" ? { marginLeft: "0.03em", marginRight: "-0.28em" } : x === "（" || x === "(" || x === "“"
                   ? { marginLeft: "0.25em", marginRight: "0.05em" }
                   : "，：；？！,:;?!".includes(x)
                     ? { marginRight: "0.3em" }
@@ -130362,16 +130362,15 @@ function MaoMat_Texts({ L, R, onWord }) {
         {
           children: [
             c.jsxs("div", {
-              className: "flex items-center justify-between mb-3",
+              className: "flex items-center justify-between gap-4 mb-3",
               children: [
-                c.jsx("div", { className: "text-[14px] font-medium text-black/40", children: t.name || t.title }),
-                c.jsxs("button", {
+                c.jsx("div", { className: "min-w-0 text-[14px] font-medium text-black/40", children: t.name || t.title }),
+                c.jsx("button", {
+                  type: "button",
                   onClick: () => playAll(ti),
-                  className: "flex items-center gap-1.5 px-4 py-2 rounded-full border border-black/15 text-[14px]",
-                  children: [
-                    playing === ti ? c.jsx(MaoMat_IconStop, { size: 14 }) : c.jsx(MaoMat_IconSpeaker, { size: 14 }),
-                    playing === ti ? "Стоп" : t.lines.some((l) => l.who.length) ? "Весь диалог" : "Весь текст",
-                  ],
+                  className: Te("mm-player-btn shrink-0", playing === ti && "mm-player-on"),
+                  "aria-label": playing === ti ? "Остановить" : t.lines.some((l) => l.who.length) ? "Прослушать весь диалог" : "Прослушать весь текст",
+                  children: c.jsx("svg", { viewBox: "0 0 24 24", children: playing === ti ? c.jsx("path", { d: "M8 6.5v11M16 6.5v11" }) : c.jsx("path", { d: "M8.5 6.2v11.6L18 12z" }) }),
                 }),
               ],
             }),
@@ -130423,10 +130422,17 @@ function MaoMat_toks2str(toks) {
 const MaoMat_HV = ["#DDF3E7", "#DFEEFC", "#EAE5FD", "#FCE8D3", "#FBE1E6", "#FAF1D3"];
 function MaoMat_hv(w) { let h = 7; for (const ch of String(w)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return MaoMat_HV[h % MaoMat_HV.length]; }
 function MaoMat_TokenLine({ toks, pinyin, small, onWord }) {
+  /* открывающие знаки (“ ‘ 《 （) не отрываются от следующего слова, остальные — от предыдущего */
   const groups = [];
+  let pre = "";
   toks.forEach((t) => {
-    t.punct && groups.length ? groups[groups.length - 1].p.push(t.w) : groups.push({ t: t.punct ? null : t, p: t.punct ? [t.w] : [] });
+    if (!t.punct) { groups.push({ o: pre, t, p: [] }); pre = ""; return; }
+    for (const ch of t.w) {
+      if ("“‘《（「『(".includes(ch) || !groups.length || pre) pre += ch;
+      else groups[groups.length - 1].p.push(ch);
+    }
   });
+  pre && groups.push({ o: "", t: null, p: [pre] });
   const fs = small ? 15 : 22;
   return c.jsx("div", {
     className: Te("flex flex-wrap items-end", small ? "text-black/45" : ""),
@@ -130436,6 +130442,7 @@ function MaoMat_TokenLine({ toks, pinyin, small, onWord }) {
         {
           className: "inline-flex items-end",
           children: [
+            g.o && c.jsx("span", { className: "mm-zh leading-snug" + (i ? "" : " mm-open0"), style: { fontSize: fs }, children: MaoMat_Z(g.o) }),
             g.t &&
               c.jsxs("button", {
                 type: "button",
@@ -132333,6 +132340,13 @@ function MXWBdrag(e, el, onDrop) {
   document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
 }
 function MXWBshake(el) { if (!el) return; el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); setTimeout(() => el.classList.remove("bad"), 500); }
+/* ширина пиньиня (Inter 21px, на телефоне 18px) против трети строки: на ПК ряд до 460px, на телефоне — экран минус поля карточки */
+function MXWBpyCol(all) {
+  const room = ((MaoMat_isWide() ? 460 : Math.min(460, window.innerWidth - 72)) - 16) / 3 - 14;
+  const g = MXWBpyCol.g || (MXWBpyCol.g = document.createElement("canvas").getContext("2d"));
+  g.font = "500 " + (MaoMat_isWide() ? 21 : 18) + "px Inter, system-ui, sans-serif";
+  return all.some((o) => g.measureText(o).width + o.length * 0.2 > room);
+}
 function MXWBOpts({ opts, ans, done, onPick, zh, col, py }) {
   return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false, o); MXWBshake(e.currentTarget); } } }, H.createElement("span", { className: "wbot" }, zh ? MaoMat_Z(MaoMat_noDot(o)) : o))));
 }
@@ -132419,7 +132433,7 @@ function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
   const shuf = (n, j) => { const a = [...Array(n).keys()]; const h = MXWBhash(L.key + j); for (let i = a.length - 1; i > 0; i--) { const r = (h * (i + 3)) % (i + 1); [a[i], a[r]] = [a[r], a[i]]; } if (a.every((x, i) => x === i)) a.push(a.shift()); return a; };
   const send = async () => { setBusy(true); try { await onSubmit({ score, total: max, parts, wrong: S.wrong, res: T.map((t, i) => i === 5 ? "" : t.map((_, j) => okOf(i, j) ? "1" : "0").join("")), speak: d.speak.map((_, j) => S.speak[j] == null ? null : S.speak[j]), speakAudio: d.speak.map((_, j) => (S.audio || {})[j] || null) }); setSent(true); } catch (e) { setFail(true); tt("Не получилось отправить. Попробуйте ещё раз"); } setBusy(false); };
   /* варианты: на всё задание одно решение — столбиком, если хоть один вариант не влезает в треть строки, иначе три равные плашки */
-  const colT = (i) => !!T[i] && T[i].some((it) => Array.isArray(it[1]) && it[1].some((o) => [...MaoMat_noDot(o)].length > (i ? 4 : 9)));
+  const colT = (i) => i === 0 ? !!T[0] && MXWBpyCol(T[0].flatMap((it) => it[1])) : !!T[i] && T[i].some((it) => Array.isArray(it[1]) && it[1].some((o) => [...MaoMat_noDot(o)].length > (i ? 4 : 9)));
   const task = (i, kids) => !T[i] || !T[i].length ? null : H.createElement("section", { key: i, className: "wbtask t" + i }, H.createElement("div", { className: "wbth" }, H.createElement("span", { className: "tn" }, MXWBnum(T, i)), H.createElement("b", null, MXWB_TITLES[i])), kids);
   return H.createElement("div", { className: "wb" }, head, H.createElement("div", { className: "wbprog" }, H.createElement("i", { style: { width: doneN / total * 100 + "%" } })),
     task(0, T[0].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbbig zh" }, it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(0, j), onPick: (ok, v) => mark("0_" + j, ok, v), py: true, col: colT(0) })))),
@@ -134758,7 +134772,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="179750199240503";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="179751501928347";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -137368,6 +137382,12 @@ html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-lay
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-layer.mm-b4 .mm-chip-z{background:#FBE5CD!important;color:#84500F!important;border-color:transparent!important}
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-layer.mm-b4 .mm-txk,html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-layer.mm-b4 .mm-sh-kick,html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-layer.mm-b4 .mm-choice b,html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-layer.mm-b4 .mm-pm-tag{color:#B97524!important}
 html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-layer.mm-b4 .mm-player-on,html:not(.zz):not(.zq):not(.zw):not(.zv):not(.zu):not(.zt):not(.zs) body .mm-layer.mm-b4 .mm-listen-on{background:#DE9747!important}
+</style>
+<style id="mm-fix-1217">
+/* 17 дек: длинный пиньинь и длинные варианты не выходят за плашку; открывающий знак в начале реплики без отступа */
+html body .wb .wbopts.wbcol .wbopt.py{white-space:normal}
+@media (max-width:1023px){html body .wbwrap .wb .wbopt.py{font-size:18px!important}}
+html body .mm-layer .mm-open0>.mm-p:first-child{margin-left:.1em!important}
 </style>
 </body>
 </html>
