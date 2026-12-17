@@ -131109,9 +131109,9 @@ function MaoMat_Tasks({ L }) {
                   },
                   sk,
                 );
-                return sep[si] ? c.jsxs("span", { className: "inline-flex items-center", children: [cell, c.jsx("span", { className: "mm-p", children: sep[si] }, "p")] }, sk) : cell;
+                return sep[si] ? c.jsxs("span", { className: "inline-flex items-center", children: [cell, MXWBmark(sep[si])] }, sk) : cell;
               }),
-              fin && c.jsx("span", { className: "mm-p", children: fin }),
+              fin && MXWBmark(fin),
             ],
           }),
           !locked &&
@@ -132357,6 +132357,8 @@ function MXWBrot(list, salt) {
   return list.map((it, j) => { const r = MXWBhash(salt + j + it[0]) % it[1].length; const o = it[1].slice(r).concat(it[1].slice(0, r)); return [it[0], o, o.indexOf(it[1][it[2]])]; });
 }
 /* «Составьте предложение»: запятая стоит в предложении после окошка, а не на плашке; данные и сданные работы не меняются */
+/* знак между окошками: рисуется одинаково на всех устройствах, рисунок знака стоит ровно посередине своего места */
+const MXWBmark = (x) => H.createElement("span", { className: "zmk" + (x === "。" ? " zmk-o" : x === "，" ? " zmk-c" : ""), key: "zmk" }, H.createElement("i", null, x === "，" ? "," : x === "。" ? "" : x === "？" ? "?" : x === "！" ? "!" : x));
 const MXWBbare = (w) => String(w).replace(/[，、；：]+$/, ""), MXWBsep = (w) => (String(w).match(/[，、；：]+$/) || [""])[0];
 function MXWBtasks(L, d) {
   return [MXWBtones(L), MXWBrot(d.listen.qs, L.key + "l"), d.fill.items, d.build, MXWBrot(d.reply, L.key + "r"), d.speak, d.read ? MXWBrot(d.read.qs, L.key + "t") : []];
@@ -132472,7 +132474,7 @@ function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
     task(0, T[0].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbbig zh" }, it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(0, j), onPick: (ok, v) => mark("0_" + j, ok, v), py: true, col: colT(0) })))),
     task(1, [H.createElement("div", { key: "p", className: "wbitem wbpl" }, H.createElement(MXWBPlayer, { lines: d.listen.lines })), ...T[1].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru" + (/[\u4e00-\u9fff]/.test(it[0]) ? " wbzq zh" : "") }, /[\u4e00-\u9fff]/.test(it[0]) ? MaoMat_Z(it[0]) : it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(1, j), onPick: (ok, v) => mark("1_" + j, ok, v), zh: /[一-鿿]/.test(it[1][0]), col: !/[一-鿿]/.test(it[1][0]) || colT(1) })))]),
     task(2, [fillUsed.size < d.fill.bank.length ? H.createElement("div", { key: "bank", className: "wbbank" }, d.fill.bank.map((w) => H.createElement("span", { key: w, className: "wbchip zh" + (fillUsed.has(w) ? " used" : ""), onPointerDown: (e) => MXWBdrag(e, e.currentTarget, dropFill(w)) }, w))) : null, ...d.fill.items.map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbsent zh" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "ln" }, MaoMat_Z(it[0]), H.createElement("span", { className: "wbslot" + (S.fill[j] ? " ok" : "") + (it[0] ? "" : " first"), "data-t": "f", "data-j": j }, S.fill[j] || ""), H.createElement("span", { className: "tl" }, MaoMat_Z(it[1].slice(0, -1)), H.createElement("span", { className: "pm" }, it[1].slice(-1)))))))]),
-    task(3, d.build.map((it, j) => { const cur = S.build[j] || {}, usedK = new Set(Object.values(cur)); return H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru" }, it[0])), H.createElement("div", { className: "wbslots zh" }, it[1].map((p, k) => { const sl = H.createElement("span", { key: k, className: "wbslot wide" + (cur[k] != null ? " ok" : ""), "data-t": "b", "data-j": j, "data-k": k }, cur[k] != null ? MXWBbare(it[1][cur[k]]) : ""); const sp = MXWBsep(p); if (sp && k < it[1].length - 1) return H.createElement("span", { key: k, className: "wbtail wbmid" }, sl, H.createElement("span", { className: "pm" }, sp)); return k === it[1].length - 1 ? H.createElement("span", { key: k, className: "wbtail" }, sl, H.createElement("span", { className: "pm" + (it[2] === "。" ? " dot" : "") }, it[2])) : sl; })), usedK.size === it[1].length ? null : H.createElement("div", { className: "wbpool" }, shuf(it[1].length, j).map((k) => H.createElement("span", { key: k, className: "wbchip zh" + (usedK.has(k) ? " used" : ""), onPointerDown: (e) => MXWBdrag(e, e.currentTarget, dropBuild(j, k)) }, MXWBbare(it[1][k]))))); })),
+    task(3, d.build.map((it, j) => { const cur = S.build[j] || {}, usedK = new Set(Object.values(cur)); return H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru" }, it[0])), H.createElement("div", { className: "wbslots zh" }, it[1].map((p, k) => { const sl = H.createElement("span", { key: k, className: "wbslot wide" + (cur[k] != null ? " ok" : ""), "data-t": "b", "data-j": j, "data-k": k }, cur[k] != null ? MXWBbare(it[1][cur[k]]) : ""); const sp = MXWBsep(p); if (sp && k < it[1].length - 1) return H.createElement("span", { key: k, className: "wbtail wbmid" }, sl, MXWBmark(sp)); return k === it[1].length - 1 ? H.createElement("span", { key: k, className: "wbtail" }, sl, MXWBmark(it[2])) : sl; })), usedK.size === it[1].length ? null : H.createElement("div", { className: "wbpool" }, shuf(it[1].length, j).map((k) => H.createElement("span", { key: k, className: "wbchip zh" + (usedK.has(k) ? " used" : ""), onPointerDown: (e) => MXWBdrag(e, e.currentTarget, dropBuild(j, k)) }, MXWBbare(it[1][k]))))); })),
     task(4, T[4].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbdlg zh" }, H.createElement("div", { className: "dl" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", null, MaoMat_Z(it[0])))), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(4, j), onPick: (ok, v) => mark("4_" + j, ok, v), zh: true, col: colT(4) })))),
     task(6, d.read ? [H.createElement("div", { key: "x", className: "wbitem wbtxt zh" }, MaoMat_Z(d.read.text)), ...T[6].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbru wbzq zh" }, MaoMat_Z(it[0]))), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(6, j), onPick: (ok, v) => mark("6_" + j, ok, v), zh: true, col: colT(6) })))] : []),
     task(5, [...d.speak.map((t, j) => H.createElement(MXWBSpeakItem, { key: j, j, text: t, best: S.speak[j], audio: (S.audio || {})[j], onAudio: (u) => setS((s) => ({ ...s, audio: { ...(s.audio || {}), [j]: u } })), onScore: (sc) => setS((s) => ({ ...s, speak: { ...s.speak, [j]: Math.max(sc, s.speak[j] || 0) } })) }))]),
@@ -134805,7 +134807,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="179752437915601";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="179752459924977";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -137437,6 +137439,18 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) bod
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .mm-show .mm-chat .mm-typing{border-radius:28px 28px 28px 8px}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .mm-show .mm-chat .mm-typing.mm-typing-me{border-radius:28px 28px 8px 28px}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .mm-show .mm-chat .mm-typing i{width:12px;height:12px}
+</style>
+<style id="mm-zmk">
+/* 18 дек: запятая и точка между окошками — чуть крупнее, запятая ровно посередине, точка не вплотную */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .zmk{display:inline-flex;flex:none;align-items:center;justify-content:center;width:12px;height:1em;margin:0 8px;font:500 28px/1 Inter,system-ui,sans-serif;color:inherit;transform:none}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .zmk i{display:block;font-style:normal;line-height:1}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .zmk-c i{transform:translateY(-.02em)}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .zmk-o i{width:10px;height:10px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;transform:translateY(.26em)}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .wbslots .wbtail{gap:0!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .wbslots .wbmid .zmk{margin-right:0}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .mm-slot+.zmk{margin:0 8px 0 calc(8px - .3em)}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .mm-task-text .zmk{margin:0 8px}
+@media (max-width:640px){html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .zmk{width:9px;margin:0 6px;font-size:22px}html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .zmk-o i{width:8px;height:8px;border-width:1.6px}html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .wbslots .wbmid .zmk{margin-right:-2px}html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw):not(.zv):not(.zu):not(.zt) body .mm-task-text .zmk{margin:0 4px}}
 </style>
 </body>
 </html>
