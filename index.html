@@ -126269,6 +126269,29 @@ function MaoMat_numAlts(raw) {
   [...alts].forEach((x) => alts.add(x.replace(/二(?=[百千万点块])/g, "两")));
   return [...alts];
 }
+/* сборка предложения: запятая — знак самого предложения, а не куска (Денис, 17 дек 2026).
+   pieces — куски без знаков, perm — верный порядок, sep[i] — знак, который стоит после i-го окошка */
+const MaoMat_ORD = new WeakMap();
+function MaoMat_order(it) {
+  if (MaoMat_ORD.has(it)) return MaoMat_ORD.get(it);
+  const P = "，、；：,;:", pieces = it.order.map((x) => String(x).replace(/[，、；：,;:]+$/, "")).filter(Boolean);
+  const a = String(it.a ? it.a[0] : it.show || "").replace(/[。？！.?!]$/, "");
+  const perm = [], sep = {};
+  const go = (p) => {
+    while (perm.length && P.includes(a[p] || " ")) { sep[perm.length - 1] = a[p]; p++; }
+    if (p >= a.length) return perm.length === pieces.length;
+    for (let i = 0; i < pieces.length; i++) {
+      if (perm.includes(i) || !a.startsWith(pieces[i], p)) continue;
+      perm.push(i);
+      if (go(p + pieces[i].length)) return !0;
+      perm.pop(); Object.keys(sep).forEach((k) => +k >= perm.length && delete sep[k]);
+    }
+    return !1;
+  };
+  const r = go(0) ? { pieces, perm, sep } : { pieces: it.order, perm: null, sep: {} };
+  MaoMat_ORD.set(it, r);
+  return r;
+}
 function MaoMat_isRight1(item, val) {
   const v = MaoMat_clean(val);
   if (!v || !MaoMat_valid(v)) return !1;
@@ -131036,13 +131059,14 @@ function MaoMat_Tasks({ L }) {
     /* сборка предложения из кусков (как в компьютерном HSK): куски перетаскивают в окошки по порядку;
        когда все окошки заполнены — проверка: верно — зелёным, неверно — тряска, куски возвращаются */
     const orderUI = () => {
-      const pieces = it.order;
-      const pl = ord[key] || pieces.map(() => null);
+      const { pieces, perm, sep } = MaoMat_order(it);
+      const cells = (o) => (o && o.length === pieces.length ? o : pieces.map(() => null));
+      const pl = locked && perm && (!ord[key] || ord[key].length !== pieces.length) ? perm : cells(ord[key]);
       const used = new Set(pl.filter((x) => x != null));
       const fin = (String(it.a ? it.a[0] : it.show || "").match(/[。？！]$/) || [""])[0];
       const shaking = fl && fl.w === "__order";
       const place = (si, pi) => {
-        const cur = (ordRef.current[key] || pieces.map(() => null)).slice();
+        const cur = cells(ordRef.current[key]).slice();
         if (cur[si] != null || cur.includes(pi)) return !1;
         cur[si] = pi;
         setOrd((o) => ({ ...o, [key]: cur }));
@@ -131059,7 +131083,7 @@ function MaoMat_Tasks({ L }) {
       const unplace = (si) => {
         if (locked || checked) return;
         setOrd((o) => {
-          const cur = (o[key] || pieces.map(() => null)).slice();
+          const cur = cells(o[key]).slice();
           cur[si] = null;
           return { ...o, [key]: cur };
         });
@@ -131074,7 +131098,7 @@ function MaoMat_Tasks({ L }) {
               pl.map((pi, si) => {
                 const sk = key + "|" + si;
                 const st2 = locked ? "ok" : shaking ? "bad" : over === sk ? "over" : pi != null ? "fill" : "empty";
-                return c.jsx(
+                const cell = c.jsx(
                   "span",
                   {
                     "data-oslot": sk,
@@ -131085,6 +131109,7 @@ function MaoMat_Tasks({ L }) {
                   },
                   sk,
                 );
+                return sep[si] ? c.jsxs("span", { className: "inline-flex items-center", children: [cell, c.jsx("span", { className: "mm-p", children: sep[si] }, "p")] }, sk) : cell;
               }),
               fin && c.jsx("span", { className: "mm-p", children: fin }),
             ],
@@ -134778,7 +134803,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="179752087023492";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="179752151211385";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
