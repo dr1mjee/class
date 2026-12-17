@@ -8265,6 +8265,37 @@ function MaoMat_MMShow({ L, onClose }) {
     const list = el.querySelector(".mm-shs-chat .mm-chat-list");
     if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
   }, [shown, i]);
+  /* диалоги и тексты: у края кадра видны только целые строки — половинка строки не показывается */
+  H.useEffect(() => {
+    const box = stage.current && stage.current.querySelector(".mm-sh-lyr");
+    if (!box) return;
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      const b = box.getBoundingClientRect();
+      let top = 0, bot = 0;
+      const rows = [];
+      box.querySelectorAll(".mm-sh-line").forEach((ln) => {
+        const r = ln.getBoundingClientRect();
+        if (r.bottom <= b.top || r.top >= b.bottom || !((r.top < b.top) || (r.bottom > b.bottom))) return;
+        /* прошлая реплика диалога, у которой срезано начало, прячется целиком; большая раскрытая — построчно */
+        if (ln.matches(".past.hasw") && r.top < b.top - 2 && r.bottom - b.top < b.height * 0.55) { top = Math.max(top, r.bottom - b.top); return; }
+        ln.querySelectorAll(".mm-sh-say > div:not(.mm-sh-ru) > span").forEach((x) => rows.push(x.getBoundingClientRect()));
+        ln.querySelectorAll(".mm-sh-ru").forEach((x) => { const g = document.createRange(); g.selectNodeContents(x); rows.push(...g.getClientRects()); });
+      });
+      rows.forEach((r) => {
+        if (r.top < b.top - 2 && r.bottom > b.top) top = Math.max(top, r.bottom - b.top);
+        if (r.bottom > b.bottom + 2 && r.top < b.bottom) bot = Math.max(bot, b.bottom - r.top);
+      });
+      box.style.clipPath = top || bot ? "inset(" + Math.ceil(top) + "px 0 " + Math.ceil(bot) + "px 0)" : "";
+    };
+    const ask = () => { raf || (raf = requestAnimationFrame(upd)); };
+    ask();
+    const ro = new ResizeObserver(ask);
+    ro.observe(box); ro.observe(box.firstElementChild);
+    box.addEventListener("scroll", ask, { passive: !0 });
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); box.removeEventListener("scroll", ask); };
+  }, [shown, i]);
   /* переписка: сообщение, которое не помещается сверху целиком, исчезает, а не обрезается; раскрытое не уходит за нижний край */
   H.useEffect(() => {
     const list = stage.current && stage.current.querySelector(".mm-shs-chat .mm-chat-list");
@@ -13144,7 +13175,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="179750150336203";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="179750199240503";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
