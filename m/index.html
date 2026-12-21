@@ -8251,24 +8251,41 @@ function MXhardNow(n) {
   const t = yt(), m = sn($i());
   return sa(n.range(t, t)).find((o) => { const st0 = ma(o); if (st0 === "moved" || st0 === "cancelled") return !1; const a = sn(o.time); return m >= a - 10 && m <= a + (Number(o.duration) || 45) + 15; }) || null;
 }
+/* слово в словарике ученика: без повторов; при повторном добавлении остаётся одна запись с новым временем */
+function MXhardList(arr) { const m = new Map(); (arr || []).forEach((x) => { if (x && x.h && (!m.has(x.h) || (x.at || 0) > (m.get(x.h).at || 0))) m.set(x.h, x); }); return [...m.values()]; }
+/* выучено = последняя отметка ученика по сложным словам новее, чем слово было задано */
+function MXhardLearned(list, sid, it) {
+  let b = null;
+  (list || []).forEach((x) => { if (x.kind === "words" && x.studentId === sid && x.key === "hard" && (!b || (x.at || 0) > (b.at || 0))) b = x; });
+  return !!(b && it && (b.known || []).includes(it.h) && (b.at || 0) >= (it.at || 0));
+}
+var MXhardMine = {};
 function MXHardBtn({ w }) {
   if (window.__mmT !== 1) return null;
   const n = Kt();
-  const [busy, setBusy] = H.useState(!1);
+  const [, bump] = H.useState(0);
   const occ = MXhardNow(n);
   if (!occ || !w || !w.w) return null;
   const studs = occ.items.filter((l) => l.status !== "moved").map((l) => n.studentsById[l.studentId]).filter(Boolean);
   if (!studs.length) return null;
-  const tap = async () => {
-    setBusy(!0);
-    try {
-      await Promise.all(studs.filter((S) => !(S.hardW || []).some((x) => x.h === w.w)).map((S) => ap(S.id, { hardW: (S.hardW || []).concat([{ h: w.w, py: w.py || "", ru: w.ru || "", at: Date.now() }]) })));
-      tt("Добавлено в сложные слова");
-    } catch (e) { tt("Не получилось сохранить"); }
-    setBusy(!1);
+  /* список ученика: из базы и из своих только что сделанных записей (кнопка срабатывает сразу, запись идёт в фоне) */
+  const listOf = (S) => { const a = S.hardW || [], m = MXhardMine[S.id]; return MXhardList(m && m.at > (S.hardAt || 0) - 1 ? a.concat(m.list) : a); };
+  const added = (S) => { const it = listOf(S).find((x) => x.h === w.w); return !!it && !MXhardLearned(n.workbook, S.id, it); };
+  const on = studs.every(added);
+  const tap = () => {
+    if (on) return;
+    const at = Date.now();
+    studs.filter((S) => !added(S)).forEach((S) => {
+      const list = MXhardList(listOf(S).filter((x) => x.h !== w.w).concat([{ h: w.w, py: w.py || "", ru: w.ru || "", at }]));
+      const prev = MXhardMine[S.id];
+      MXhardMine[S.id] = { list, at };
+      ap(S.id, { hardW: list, hardAt: at }).catch(() => { MXhardMine[S.id] = prev; bump((x) => x + 1); tt("Не получилось сохранить"); });
+    });
+    bump((x) => x + 1);
   };
-  return c.jsx("button", { type: "button", className: "mm-hardb", disabled: busy, onClick: (e) => (e.stopPropagation(), tap()), children: "В сложные слова" });
+  return c.jsx("button", { type: "button", className: "mm-hardb" + (on ? " on" : ""), onClick: (e) => (e.stopPropagation(), tap()), children: on ? "Добавлено" : "В сложные слова" });
 }
+
 function MaoMat_MMShow({ L, onClose }) {
   const S = H.useMemo(() => MaoMat_mmSlides(L), [L]);
   const R = MaoMat_useStages(L);
@@ -11088,7 +11105,10 @@ function MXwKnown(list, sid, key, uid) {
   let b = null;
   (list || []).forEach((x) => { if (x.kind === "words" && x.studentId === sid && x.key === key && (!b || (x.at || 0) > (b.at || 0))) b = x; });
   const loc = uid ? MXwLocal(uid, key) : null;
-  return new Set(loc && (!b || (loc.at || 0) > (b.at || 0)) ? loc.known || [] : b ? b.known || [] : []);
+  const src = loc && (!b || (loc.at || 0) > (b.at || 0)) ? loc : b;
+  const k = src ? src.known || [] : [];
+  if (key === "hard") return new Set(k.filter((h) => { const it = MXwHard.find((x) => x.h === h); return it && (src.at || 0) >= (it.at || 0); }));
+  return new Set(k);
 }
 function MXwSave(n, L, known) {
   const at = Date.now(), uid = (n.user && n.user.uid) || St();
@@ -11623,7 +11643,7 @@ function MBSToday({ onAvatar }) {
   const wKey = n.child && n.child.wbHw && n.child.wbHw.words ? MXhwWKey(n.child.wbHw) : "", wHw = wKey && MXwWords(wKey).length ? n.child.wbHw : null;
   const wL = wHw ? MaoMat_READY[wKey] : null, wN = wHw ? MXwWords(wKey).length : 0, wK = wHw ? MXwKnown(wAll.data, n.child.id, wKey, (n.user && n.user.uid) || St()).size : 0;
   const cur = MBScur(n);
-  MXwHard = ((n.child && n.child.hardW) || []).filter((x) => x && x.h);
+  MXwHard = MXhardList((n.child && n.child.hardW) || []);
   const hK = MXwHard.length ? MXwKnown(wAll.data, n.child.id, "hard", (n.user && n.user.uid) || St()) : new Set(), hLeft = MXwHard.filter((x) => !hK.has(x.h)).length;
   const hL = { key: "hard", num: 0, titleRu: "Сложные слова", words: MXwHard };
   H.useEffect(() => { if (!wKey) return; const id = setTimeout(() => MXwLoad(wKey), 600); return () => clearTimeout(id); }, [wKey]); /* звук слов — заранее */
@@ -13272,7 +13292,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="179783116474400";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="179786501735900";try{fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -14610,6 +14630,7 @@ html body .mm-auth form{gap:10px!important}
 .mm-hardb:hover{background:var(--pch,#E9E9E9)}
 .mm-hardb{transition:background .18s,transform .12s}
 .mm-hardb:active{background:var(--bk,#D9D9D9);color:#FFFFFF;transform:scale(.97)}
+.mm-hardb.on,.mm-hardb.on:hover,.mm-hardb.on:active{background:transparent;color:var(--cc,#1A1A1A);opacity:.55;transform:none;cursor:default}
 /* чат: время и галочки по одной линии, «удалить» — рядом с сообщением, не поверх текста */
 html body .mm-cbub{overflow:visible!important}
 html body .mm-cbub>button.block img{border-radius:18px}
